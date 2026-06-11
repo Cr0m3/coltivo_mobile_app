@@ -62,6 +62,8 @@
     "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
+  "invalid_server_url": "URL server invalid",
+  "https_required": "URL-ul serverului trebuie să folosească HTTPS",
   "permission_required": "Permisiune necesară",
   "camera_permission": "Permisiunea pentru cameră este necesară pentru scanarea codurilor QR.",
   "no_location": "Fără locație",

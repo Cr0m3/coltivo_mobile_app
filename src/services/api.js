@@ -10,10 +10,11 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Only allow HTTPS URLs with a real hostname and no embedded userinfo as the base
+    // (e.g. reject https://app.coltivo.de@evil.com, which is https with hostname evil.com)
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && parsed.hostname && !parsed.username && !parsed.password) {
         config.baseURL = serverUrl;
       }
     } catch {

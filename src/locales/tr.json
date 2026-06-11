@@ -62,6 +62,8 @@
     "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
+  "invalid_server_url": "Geçersiz sunucu URL'si",
+  "https_required": "Sunucu URL'si HTTPS kullanmalıdır",
   "permission_required": "İzin Gerekli",
   "camera_permission": "QR kod taramak için kamera izni gereklidir.",
   "no_location": "Konum yok",

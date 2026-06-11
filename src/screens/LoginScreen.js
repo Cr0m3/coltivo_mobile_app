@@ -72,6 +72,13 @@ export default function LoginScreen({navigation}) {
             Alert.alert(t('error'), t('https_required') || 'Server URL must use HTTPS');
             return;
           }
+          // Reject URLs with embedded userinfo (e.g. https://app.coltivo.de@evil.com),
+          // where the hostname an attacker controls (evil.com) differs from the
+          // trusted-looking name shown before the "@".
+          if (!parsedUrl.hostname || parsedUrl.username || parsedUrl.password) {
+            Alert.alert(t('error'), t('invalid_server_url') || 'Invalid server URL');
+            return;
+          }
 
           setConfigScanned(true);
           await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());

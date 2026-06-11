@@ -62,6 +62,8 @@
     "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
+  "invalid_server_url": "Érvénytelen szerver URL",
+  "https_required": "A szerver URL-nek HTTPS-t kell használnia",
   "permission_required": "Engedély szükséges",
   "camera_permission": "A QR-kódok beolvasásához kameraengedély szükséges.",
   "no_location": "Nincs helyszín",

@@ -64,6 +64,8 @@
     "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
+  "invalid_server_url": "Nieprawidłowy adres URL serwera",
+  "https_required": "Adres URL serwera musi używać HTTPS",
   "permission_required": "Wymagane uprawnienie",
   "camera_permission": "Uprawnienie do kamery jest potrzebne do skanowania kodów QR.",
   "no_location": "Brak lokalizacji",

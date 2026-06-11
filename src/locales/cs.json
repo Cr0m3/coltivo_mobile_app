@@ -62,6 +62,8 @@
     "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
+  "invalid_server_url": "Neplatná URL serveru",
+  "https_required": "URL serveru musí používat HTTPS",
   "permission_required": "Vyžadováno oprávnění",
   "camera_permission": "K naskenování QR kódů je vyžadováno oprávnění k fotoaparátu.",
   "no_location": "Žádná poloha",
