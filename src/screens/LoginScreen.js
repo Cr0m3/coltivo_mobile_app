@@ -61,6 +61,7 @@ export default function LoginScreen({navigation}) {
 
           // Validate server URL: must be a valid HTTPS URL
           const trimmedUrl = cfg.serverUrl.trim();
+          const trimmedCompany = cfg.companyName.trim();
           let parsedUrl;
           try {
             parsedUrl = new URL(trimmedUrl);
@@ -73,14 +74,33 @@ export default function LoginScreen({navigation}) {
             return;
           }
 
+          // Pause scanning and require explicit confirmation of the target
+          // server before trusting it — otherwise a malicious "setup" QR
+          // code could silently repoint the app (and the user's login
+          // credentials) at an attacker-controlled server.
           setConfigScanned(true);
-          await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
-          await AsyncStorage.setItem('server_url', trimmedUrl);
-          setCompanyName(cfg.companyName.trim());
-          setCompanyLocked(true);
-          setConfigScanVisible(false);
-          setConfigScanned(false);
-          Alert.alert(t('config_applied'), cfg.companyName.trim());
+          Alert.alert(
+            t('confirm_server_title'),
+            t('confirm_server_msg', {company: trimmedCompany, server: parsedUrl.host}),
+            [
+              {
+                text: t('cancel'),
+                style: 'cancel',
+                onPress: () => setConfigScanned(false),
+              },
+              {
+                text: t('confirm'),
+                onPress: async () => {
+                  await AsyncStorage.setItem('saved_company_name', trimmedCompany);
+                  await AsyncStorage.setItem('server_url', trimmedUrl);
+                  setCompanyName(trimmedCompany);
+                  setCompanyLocked(true);
+                  setConfigScanVisible(false);
+                  setConfigScanned(false);
+                },
+              },
+            ],
+          );
         } catch (_) {
           // not a config QR — ignore and keep scanning
         }
