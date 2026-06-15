@@ -65,22 +65,43 @@ export default function LoginScreen({navigation}) {
           try {
             parsedUrl = new URL(trimmedUrl);
           } catch {
-            Alert.alert(t('error'), t('invalid_server_url') || 'Invalid server URL');
+            Alert.alert(t('error'), t('invalid_server_url'));
             return;
           }
           if (parsedUrl.protocol !== 'https:') {
-            Alert.alert(t('error'), t('https_required') || 'Server URL must use HTTPS');
+            Alert.alert(t('error'), t('https_required'));
             return;
           }
 
           setConfigScanned(true);
-          await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
-          await AsyncStorage.setItem('server_url', trimmedUrl);
-          setCompanyName(cfg.companyName.trim());
-          setCompanyLocked(true);
-          setConfigScanVisible(false);
-          setConfigScanned(false);
-          Alert.alert(t('config_applied'), cfg.companyName.trim());
+          const companyNameTrimmed = cfg.companyName.trim();
+
+          // A malicious QR code could otherwise silently point the app's
+          // login requests at an attacker-controlled host, so require the
+          // user to confirm the actual destination before trusting it.
+          Alert.alert(
+            t('confirm_server_title'),
+            t('confirm_server_msg', {company: companyNameTrimmed, host: parsedUrl.host}),
+            [
+              {
+                text: t('cancel'),
+                style: 'cancel',
+                onPress: () => setConfigScanned(false),
+              },
+              {
+                text: t('confirm'),
+                onPress: async () => {
+                  await AsyncStorage.setItem('saved_company_name', companyNameTrimmed);
+                  await AsyncStorage.setItem('server_url', trimmedUrl);
+                  setCompanyName(companyNameTrimmed);
+                  setCompanyLocked(true);
+                  setConfigScanVisible(false);
+                  setConfigScanned(false);
+                  Alert.alert(t('config_applied'), companyNameTrimmed);
+                },
+              },
+            ],
+          );
         } catch (_) {
           // not a config QR — ignore and keep scanning
         }
