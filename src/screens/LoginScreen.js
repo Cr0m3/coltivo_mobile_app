@@ -59,7 +59,7 @@ export default function LoginScreen({navigation}) {
           const cfg = JSON.parse(raw);
           if (cfg.type !== 'coltivo_config' || !cfg.companyName || !cfg.serverUrl) return;
 
-          // Validate server URL: must be a valid HTTPS URL
+          // Validate server URL: must be a valid HTTPS URL with no embedded credentials
           const trimmedUrl = cfg.serverUrl.trim();
           let parsedUrl;
           try {
@@ -70,6 +70,16 @@ export default function LoginScreen({navigation}) {
           }
           if (parsedUrl.protocol !== 'https:') {
             Alert.alert(t('error'), t('https_required') || 'Server URL must use HTTPS');
+            return;
+          }
+          if (parsedUrl.username || parsedUrl.password) {
+            Alert.alert(t('error'), t('invalid_server_url') || 'Invalid server URL');
+            return;
+          }
+          const hostname = parsedUrl.hostname.toLowerCase();
+          if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' ||
+              /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(hostname)) {
+            Alert.alert(t('error'), t('invalid_server_url') || 'Invalid server URL');
             return;
           }
 
