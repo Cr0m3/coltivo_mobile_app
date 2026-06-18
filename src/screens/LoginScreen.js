@@ -21,6 +21,7 @@ import {
 } from 'react-native-vision-camera';
 import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import api from '../services/api';
+import {setSecureItem, KEYS} from '../services/secureStorage';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 
@@ -155,8 +156,8 @@ export default function LoginScreen({navigation}) {
         return;
       }
 
-      await AsyncStorage.setItem('auth_token', token);
-      await AsyncStorage.setItem('auth_user', JSON.stringify(user));
+      await setSecureItem(KEYS.AUTH_TOKEN, token);
+      await setSecureItem(KEYS.AUTH_USER, JSON.stringify(user));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
       navigation.replace('RouteList');

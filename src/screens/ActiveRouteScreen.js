@@ -24,6 +24,7 @@ import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import Geolocation from 'react-native-geolocation-service';
 import api from '../services/api';
 import {addToQueue} from '../services/offline';
+import {getSecureItem, KEYS} from '../services/secureStorage';
 import OfflineBanner from '../components/OfflineBanner';
 
 const FILL_STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -148,7 +149,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     setSubmitting(true);
 
     const location = await getCurrentLocation();
-    const userRaw = await AsyncStorage.getItem('auth_user');
+    const userRaw = await getSecureItem(KEYS.AUTH_USER);
     const user = userRaw ? JSON.parse(userRaw) : {};
 
     const overfillNote = overfill ? `[Overfill >100%] ${overfillReason.trim()}` : '';
