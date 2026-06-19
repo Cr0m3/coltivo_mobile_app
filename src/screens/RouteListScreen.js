@@ -111,7 +111,11 @@ export default function RouteListScreen({navigation}) {
   async function loadUser() {
     const raw = await AsyncStorage.getItem('auth_user');
     if (raw) {
-      setUser(JSON.parse(raw));
+      try {
+        setUser(JSON.parse(raw));
+      } catch {
+        await AsyncStorage.removeItem('auth_user');
+      }
     }
   }
 
@@ -123,7 +127,10 @@ export default function RouteListScreen({navigation}) {
 
       if (online) {
         const userRaw = await AsyncStorage.getItem('auth_user');
-        const currentUser = userRaw ? JSON.parse(userRaw) : null;
+        let currentUser = null;
+        if (userRaw) {
+          try { currentUser = JSON.parse(userRaw); } catch { /* corrupted */ }
+        }
         const params = {status: 'planned'};
         if (currentUser?._id) {
           params.driver = currentUser._id;
@@ -134,12 +141,11 @@ export default function RouteListScreen({navigation}) {
         await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
       } else {
         const cached = await AsyncStorage.getItem('cached_routes');
-        setRoutes(cached ? JSON.parse(cached) : []);
+        try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
       }
     } catch (err) {
-      // Fall back to cache on error
       const cached = await AsyncStorage.getItem('cached_routes');
-      setRoutes(cached ? JSON.parse(cached) : []);
+      try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
     }
 
     const queue = await getQueue();
@@ -201,6 +207,9 @@ export default function RouteListScreen({navigation}) {
               javaScriptEnabled
               domStorageEnabled
               mixedContentMode="never"
+              allowFileAccess={false}
+              allowUniversalAccessFromFileURLs={false}
+              allowFileAccessFromFileURLs={false}
               onMessage={e => {
                 if (e.nativeEvent.data === 'dragStart') setScrollEnabled(false);
                 if (e.nativeEvent.data === 'dragEnd') setScrollEnabled(true);

@@ -9,16 +9,21 @@ const api = axios.create({
 // Inject baseURL and auth token on every request
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
+  let baseSet = false;
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
     try {
       const parsed = new URL(serverUrl);
       if (parsed.protocol === 'https:') {
         config.baseURL = serverUrl;
+        baseSet = true;
       }
     } catch {
-      // Invalid URL stored — skip setting baseURL
+      // Invalid URL stored — reject below
     }
+  }
+
+  if (!baseSet) {
+    return Promise.reject(new Error('No valid HTTPS server URL configured'));
   }
 
   const token = await AsyncStorage.getItem('auth_token');
