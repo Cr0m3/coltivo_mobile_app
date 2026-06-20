@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from './api';
 import {getQueue, removeFromQueue} from './offline';
+import {getSecureItem} from './secureStorage';
 
 /**
  * Flush the offline queue to the server, then refresh route cache.
@@ -38,7 +39,7 @@ export async function syncOfflineQueue() {
 
 async function refreshRouteCache() {
   try {
-    const userRaw = await AsyncStorage.getItem('auth_user');
+    const userRaw = await getSecureItem('auth_user');
     if (!userRaw) {
       return;
     }

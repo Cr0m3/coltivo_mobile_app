@@ -12,7 +12,6 @@ import {
   Modal,
   Linking,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {
@@ -25,6 +24,7 @@ import Geolocation from 'react-native-geolocation-service';
 import api from '../services/api';
 import {addToQueue} from '../services/offline';
 import OfflineBanner from '../components/OfflineBanner';
+import {getSecureItem} from '../services/secureStorage';
 
 const FILL_STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const OVERFILL_STEPS = [110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250];
@@ -148,7 +148,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     setSubmitting(true);
 
     const location = await getCurrentLocation();
-    const userRaw = await AsyncStorage.getItem('auth_user');
+    const userRaw = await getSecureItem('auth_user');
     const user = userRaw ? JSON.parse(userRaw) : {};
 
     const overfillNote = overfill ? `[Overfill >100%] ${overfillReason.trim()}` : '';
@@ -353,6 +353,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setManualCode}
                 autoCapitalize="none"
                 autoCorrect={false}
+                maxLength={200}
               />
               <Text style={styles.modalLabel}>{t('manual_reason_label')}</Text>
               <TextInput
@@ -362,6 +363,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setManualReason}
                 multiline
                 numberOfLines={3}
+                maxLength={500}
               />
               <View style={styles.modalActions}>
                 <TouchableOpacity

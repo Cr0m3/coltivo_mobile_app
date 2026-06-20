@@ -6,7 +6,10 @@ export async function getQueue() {
   try {
     const raw = await AsyncStorage.getItem(QUEUE_KEY);
     return raw ? JSON.parse(raw) : [];
-  } catch {
+  } catch (err) {
+    if (__DEV__) {
+      console.warn('[offline] Failed to read queue:', err);
+    }
     return [];
   }
 }
