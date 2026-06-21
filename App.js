@@ -25,10 +25,11 @@ export default function App() {
       AsyncStorage.getItem('auth_token'),
       AsyncStorage.getItem('app_language'),
     ]).then(([token, lang]) => {
-      if (lang) {
+      if (lang && /^[a-z]{2,5}$/.test(lang)) {
         i18next.changeLanguage(lang);
       }
-      setInitialRoute(token ? 'RouteList' : 'Login');
+      const validToken = token && /^[\w\-\.]+$/.test(token);
+      setInitialRoute(validToken ? 'RouteList' : 'Login');
     });
   }, []);
 

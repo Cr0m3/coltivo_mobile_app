@@ -2,18 +2,37 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const QUEUE_KEY = 'offline_queue';
 
-export async function getQueue() {
+function generateId() {
+  const timestamp = Date.now().toString(36);
+  const arr = new Uint8Array(12);
+  if (typeof global.crypto?.getRandomValues === 'function') {
+    global.crypto.getRandomValues(arr);
+  } else {
+    for (let i = 0; i < arr.length; i++) {
+      arr[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  const hex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+  return `${timestamp}-${hex}`;
+}
+
+function safeParse(raw) {
   try {
-    const raw = await AsyncStorage.getItem(QUEUE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
+export async function getQueue() {
+  const raw = await AsyncStorage.getItem(QUEUE_KEY);
+  return raw ? safeParse(raw) : [];
+}
+
 export async function addToQueue(collection) {
   const queue = await getQueue();
-  const _id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const _id = generateId();
   queue.push({...collection, _id, _timestamp: Date.now()});
   await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
   return queue.length;

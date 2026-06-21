@@ -22,7 +22,7 @@ api.interceptors.request.use(async config => {
   }
 
   const token = await AsyncStorage.getItem('auth_token');
-  if (token) {
+  if (token && /^[\w\-\.]+$/.test(token)) {
     config.headers['x-auth-token'] = token;
   }
 

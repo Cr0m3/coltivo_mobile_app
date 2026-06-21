@@ -56,6 +56,7 @@ function buildMiniMapHTML(markers) {
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://unpkg.com; style-src 'unsafe-inline' https://unpkg.com; img-src https://*.tile.openstreetmap.org; connect-src 'none';">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
@@ -111,7 +112,11 @@ export default function RouteListScreen({navigation}) {
   async function loadUser() {
     const raw = await AsyncStorage.getItem('auth_user');
     if (raw) {
-      setUser(JSON.parse(raw));
+      try {
+        setUser(JSON.parse(raw));
+      } catch {
+        await AsyncStorage.removeItem('auth_user');
+      }
     }
   }
 
@@ -123,7 +128,10 @@ export default function RouteListScreen({navigation}) {
 
       if (online) {
         const userRaw = await AsyncStorage.getItem('auth_user');
-        const currentUser = userRaw ? JSON.parse(userRaw) : null;
+        let currentUser = null;
+        if (userRaw) {
+          try { currentUser = JSON.parse(userRaw); } catch { /* corrupt */ }
+        }
         const params = {status: 'planned'};
         if (currentUser?._id) {
           params.driver = currentUser._id;
@@ -134,12 +142,11 @@ export default function RouteListScreen({navigation}) {
         await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
       } else {
         const cached = await AsyncStorage.getItem('cached_routes');
-        setRoutes(cached ? JSON.parse(cached) : []);
+        try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
       }
     } catch (err) {
-      // Fall back to cache on error
       const cached = await AsyncStorage.getItem('cached_routes');
-      setRoutes(cached ? JSON.parse(cached) : []);
+      try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
     }
 
     const queue = await getQueue();
@@ -164,7 +171,13 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['auth_token', 'auth_user', 'server_url', 'cached_routes']);
+          await AsyncStorage.multiRemove([
+            'auth_token',
+            'auth_user',
+            'server_url',
+            'cached_routes',
+            'offline_queue',
+          ]);
           navigation.replace('Login');
         },
       },
