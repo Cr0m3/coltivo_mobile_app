@@ -14,8 +14,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import api from '../services/api';
+import {removeToken} from '../services/secureStorage';
 import OfflineBanner from '../components/OfflineBanner';
-import {getQueue} from '../services/offline';
+import {getQueue, clearQueue} from '../services/offline';
 
 function isValidCoord(lat, lng) {
   return (
@@ -164,7 +165,9 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['auth_token', 'auth_user', 'server_url', 'cached_routes']);
+          await clearQueue();
+          await removeToken();
+          await AsyncStorage.multiRemove(['auth_user', 'server_url', 'cached_routes']);
           navigation.replace('Login');
         },
       },
