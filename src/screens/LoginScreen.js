@@ -58,6 +58,8 @@ export default function LoginScreen({navigation}) {
         try {
           const cfg = JSON.parse(raw);
           if (cfg.type !== 'coltivo_config' || !cfg.companyName || !cfg.serverUrl) return;
+          if (typeof cfg.companyName !== 'string' || typeof cfg.serverUrl !== 'string') return;
+          if (cfg.companyName.trim().length > 100 || cfg.serverUrl.trim().length > 2000) return;
 
           // Validate server URL: must be a valid HTTPS URL
           const trimmedUrl = cfg.serverUrl.trim();
@@ -74,13 +76,29 @@ export default function LoginScreen({navigation}) {
           }
 
           setConfigScanned(true);
-          await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
-          await AsyncStorage.setItem('server_url', trimmedUrl);
-          setCompanyName(cfg.companyName.trim());
-          setCompanyLocked(true);
           setConfigScanVisible(false);
-          setConfigScanned(false);
-          Alert.alert(t('config_applied'), cfg.companyName.trim());
+
+          Alert.alert(
+            t('confirm_config') || 'Confirm Configuration',
+            `${t('company')}: ${cfg.companyName.trim()}\n${t('server') || 'Server'}: ${parsedUrl.origin}`,
+            [
+              {
+                text: t('cancel'),
+                style: 'cancel',
+                onPress: () => setConfigScanned(false),
+              },
+              {
+                text: t('confirm') || 'Confirm',
+                onPress: async () => {
+                  await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
+                  await AsyncStorage.setItem('server_url', trimmedUrl);
+                  setCompanyName(cfg.companyName.trim());
+                  setCompanyLocked(true);
+                  setConfigScanned(false);
+                },
+              },
+            ],
+          );
         } catch (_) {
           // not a config QR — ignore and keep scanning
         }
@@ -232,6 +250,7 @@ export default function LoginScreen({navigation}) {
             autoCapitalize="words"
             autoCorrect={false}
             editable={!companyLocked}
+            maxLength={100}
           />
 
           <Text style={styles.label}>{t('username')}</Text>
@@ -242,6 +261,7 @@ export default function LoginScreen({navigation}) {
             onChangeText={setUsername}
             autoCapitalize="none"
             autoCorrect={false}
+            maxLength={100}
           />
 
           <Text style={styles.label}>{t('password')}</Text>
@@ -251,6 +271,7 @@ export default function LoginScreen({navigation}) {
             value={password}
             onChangeText={setPassword}
             secureTextEntry
+            maxLength={500}
           />
 
           <TouchableOpacity

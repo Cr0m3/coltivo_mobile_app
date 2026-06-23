@@ -88,7 +88,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
         } else {
           Alert.alert(
             t('wrong_qr'),
-            t('wrong_qr_msg', {scanned: code, expected}),
+            t('wrong_qr_mismatch') || 'The scanned QR code does not match the expected bin.',
           );
         }
       },
@@ -149,7 +149,13 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
 
     const location = await getCurrentLocation();
     const userRaw = await AsyncStorage.getItem('auth_user');
-    const user = userRaw ? JSON.parse(userRaw) : {};
+    let user = {};
+    try {
+      user = userRaw ? JSON.parse(userRaw) : {};
+    } catch {
+      // Corrupted data — clear it
+      await AsyncStorage.removeItem('auth_user');
+    }
 
     const overfillNote = overfill ? `[Overfill >100%] ${overfillReason.trim()}` : '';
     const combinedNotes = [notes, overfillNote].filter(Boolean).join('\n');
@@ -353,6 +359,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setManualCode}
                 autoCapitalize="none"
                 autoCorrect={false}
+                maxLength={200}
               />
               <Text style={styles.modalLabel}>{t('manual_reason_label')}</Text>
               <TextInput
@@ -362,6 +369,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setManualReason}
                 multiline
                 numberOfLines={3}
+                maxLength={500}
               />
               <View style={styles.modalActions}>
                 <TouchableOpacity
@@ -451,6 +459,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setOverfillReason}
                 multiline
                 numberOfLines={3}
+                maxLength={500}
               />
             </>
           )}
