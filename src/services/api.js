@@ -1,6 +1,8 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
+import {getSecureItem, removeSecureItems} from './secureStorage';
+import {validateServerUrl} from './urlValidation';
 
 const api = axios.create({
   timeout: 15000,
@@ -10,18 +12,13 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
-    try {
-      const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
-        config.baseURL = serverUrl;
-      }
-    } catch {
-      // Invalid URL stored — skip setting baseURL
+    const check = validateServerUrl(serverUrl);
+    if (check.valid) {
+      config.baseURL = check.url;
     }
   }
 
-  const token = await AsyncStorage.getItem('auth_token');
+  const token = await getSecureItem('auth_token');
   if (token) {
     config.headers['x-auth-token'] = token;
   }
@@ -34,7 +31,7 @@ api.interceptors.response.use(
   response => response,
   async error => {
     if (error.response?.status === 401) {
-      await AsyncStorage.multiRemove(['auth_token', 'auth_user']);
+      await removeSecureItems(['auth_token', 'auth_user']);
       DeviceEventEmitter.emit('session_expired');
     }
     return Promise.reject(error);

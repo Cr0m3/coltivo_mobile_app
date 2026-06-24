@@ -16,6 +16,7 @@ import {useTranslation} from 'react-i18next';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
+import {getSecureItem, removeSecureItems} from '../services/secureStorage';
 
 function isValidCoord(lat, lng) {
   return (
@@ -109,9 +110,13 @@ export default function RouteListScreen({navigation}) {
   }, []);
 
   async function loadUser() {
-    const raw = await AsyncStorage.getItem('auth_user');
-    if (raw) {
-      setUser(JSON.parse(raw));
+    try {
+      const raw = await getSecureItem('auth_user');
+      if (raw) {
+        setUser(JSON.parse(raw));
+      }
+    } catch {
+      // Corrupted data — ignore
     }
   }
 
@@ -122,8 +127,9 @@ export default function RouteListScreen({navigation}) {
       setIsOnline(online);
 
       if (online) {
-        const userRaw = await AsyncStorage.getItem('auth_user');
-        const currentUser = userRaw ? JSON.parse(userRaw) : null;
+        const userRaw = await getSecureItem('auth_user');
+        let currentUser = null;
+        try { currentUser = userRaw ? JSON.parse(userRaw) : null; } catch { /* corrupted */ }
         const params = {status: 'planned'};
         if (currentUser?._id) {
           params.driver = currentUser._id;
@@ -164,7 +170,8 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['auth_token', 'auth_user', 'server_url', 'cached_routes']);
+          await removeSecureItems(['auth_token', 'auth_user']);
+          await AsyncStorage.multiRemove(['server_url', 'cached_routes']);
           navigation.replace('Login');
         },
       },

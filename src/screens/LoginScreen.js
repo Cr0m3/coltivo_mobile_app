@@ -23,6 +23,8 @@ import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import api from '../services/api';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
+import {setSecureItem} from '../services/secureStorage';
+import {validateServerUrl} from '../services/urlValidation';
 
 function companyNameToSlug(name) {
   return name
@@ -59,19 +61,12 @@ export default function LoginScreen({navigation}) {
           const cfg = JSON.parse(raw);
           if (cfg.type !== 'coltivo_config' || !cfg.companyName || !cfg.serverUrl) return;
 
-          // Validate server URL: must be a valid HTTPS URL
-          const trimmedUrl = cfg.serverUrl.trim();
-          let parsedUrl;
-          try {
-            parsedUrl = new URL(trimmedUrl);
-          } catch {
-            Alert.alert(t('error'), t('invalid_server_url') || 'Invalid server URL');
+          const urlCheck = validateServerUrl(cfg.serverUrl);
+          if (!urlCheck.valid) {
+            Alert.alert(t('error'), t(urlCheck.reason) || 'Invalid server URL');
             return;
           }
-          if (parsedUrl.protocol !== 'https:') {
-            Alert.alert(t('error'), t('https_required') || 'Server URL must use HTTPS');
-            return;
-          }
+          const trimmedUrl = urlCheck.url;
 
           setConfigScanned(true);
           await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
@@ -155,8 +150,8 @@ export default function LoginScreen({navigation}) {
         return;
       }
 
-      await AsyncStorage.setItem('auth_token', token);
-      await AsyncStorage.setItem('auth_user', JSON.stringify(user));
+      await setSecureItem('auth_token', token);
+      await setSecureItem('auth_user', JSON.stringify(user));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
       navigation.replace('RouteList');
