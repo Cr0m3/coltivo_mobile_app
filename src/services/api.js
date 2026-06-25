@@ -10,14 +10,14 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
-        config.baseURL = serverUrl;
+      if (parsed.protocol !== 'https:') {
+        return Promise.reject(new Error('Server URL must use HTTPS'));
       }
+      config.baseURL = serverUrl;
     } catch {
-      // Invalid URL stored — skip setting baseURL
+      return Promise.reject(new Error('Invalid server URL'));
     }
   }
 

@@ -59,7 +59,7 @@ export default function LoginScreen({navigation}) {
           const cfg = JSON.parse(raw);
           if (cfg.type !== 'coltivo_config' || !cfg.companyName || !cfg.serverUrl) return;
 
-          // Validate server URL: must be a valid HTTPS URL
+          // Validate server URL: must be a valid HTTPS URL with a public hostname
           const trimmedUrl = cfg.serverUrl.trim();
           let parsedUrl;
           try {
@@ -72,15 +72,32 @@ export default function LoginScreen({navigation}) {
             Alert.alert(t('error'), t('https_required') || 'Server URL must use HTTPS');
             return;
           }
+          const host = parsedUrl.hostname;
+          if (
+            host === 'localhost' ||
+            host.startsWith('127.') ||
+            host.startsWith('10.') ||
+            host.startsWith('192.168.') ||
+            /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+            host === '0.0.0.0' ||
+            host === '::1' ||
+            host.endsWith('.local')
+          ) {
+            Alert.alert(t('error'), t('invalid_server_url') || 'Invalid server URL');
+            return;
+          }
+
+          const safeName = cfg.companyName.trim().slice(0, 100);
+          if (!safeName) return;
 
           setConfigScanned(true);
-          await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
+          await AsyncStorage.setItem('saved_company_name', safeName);
           await AsyncStorage.setItem('server_url', trimmedUrl);
-          setCompanyName(cfg.companyName.trim());
+          setCompanyName(safeName);
           setCompanyLocked(true);
           setConfigScanVisible(false);
           setConfigScanned(false);
-          Alert.alert(t('config_applied'), cfg.companyName.trim());
+          Alert.alert(t('config_applied'), safeName);
         } catch (_) {
           // not a config QR — ignore and keep scanning
         }

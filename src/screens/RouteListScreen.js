@@ -111,7 +111,14 @@ export default function RouteListScreen({navigation}) {
   async function loadUser() {
     const raw = await AsyncStorage.getItem('auth_user');
     if (raw) {
-      setUser(JSON.parse(raw));
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          setUser(parsed);
+        }
+      } catch {
+        // corrupted storage — ignore
+      }
     }
   }
 
@@ -123,7 +130,14 @@ export default function RouteListScreen({navigation}) {
 
       if (online) {
         const userRaw = await AsyncStorage.getItem('auth_user');
-        const currentUser = userRaw ? JSON.parse(userRaw) : null;
+        let currentUser = null;
+        if (userRaw) {
+          try {
+            currentUser = JSON.parse(userRaw);
+          } catch {
+            // corrupted storage
+          }
+        }
         const params = {status: 'planned'};
         if (currentUser?._id) {
           params.driver = currentUser._id;
@@ -134,12 +148,21 @@ export default function RouteListScreen({navigation}) {
         await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
       } else {
         const cached = await AsyncStorage.getItem('cached_routes');
-        setRoutes(cached ? JSON.parse(cached) : []);
+        try {
+          const parsed = cached ? JSON.parse(cached) : [];
+          setRoutes(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          setRoutes([]);
+        }
       }
     } catch (err) {
-      // Fall back to cache on error
       const cached = await AsyncStorage.getItem('cached_routes');
-      setRoutes(cached ? JSON.parse(cached) : []);
+      try {
+        const parsed = cached ? JSON.parse(cached) : [];
+        setRoutes(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        setRoutes([]);
+      }
     }
 
     const queue = await getQueue();
