@@ -21,6 +21,7 @@ import {
 } from 'react-native-vision-camera';
 import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import api from '../services/api';
+import {secureSetItem} from '../services/secureStorage';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 
@@ -155,18 +156,17 @@ export default function LoginScreen({navigation}) {
         return;
       }
 
-      await AsyncStorage.setItem('auth_token', token);
-      await AsyncStorage.setItem('auth_user', JSON.stringify(user));
+      const safeUser = {_id: user._id, role: user.role, name: user.name};
+      await secureSetItem('auth_token', token);
+      await secureSetItem('auth_user', JSON.stringify(safeUser));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
       navigation.replace('RouteList');
     } catch (err) {
       const status = err?.response?.status;
       let message;
-      if (status === 401 || status === 403) {
+      if (status === 401 || status === 403 || status === 404) {
         message = t('invalid_credentials') || t('login_failed_msg');
-      } else if (status === 404) {
-        message = t('company_not_found') || t('login_failed_msg');
       } else {
         message = t('login_failed_msg');
       }

@@ -14,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import api from '../services/api';
+import {secureGetItem, secureMultiRemove} from '../services/secureStorage';
 import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
 
@@ -109,7 +110,7 @@ export default function RouteListScreen({navigation}) {
   }, []);
 
   async function loadUser() {
-    const raw = await AsyncStorage.getItem('auth_user');
+    const raw = await secureGetItem('auth_user');
     if (raw) {
       setUser(JSON.parse(raw));
     }
@@ -122,7 +123,7 @@ export default function RouteListScreen({navigation}) {
       setIsOnline(online);
 
       if (online) {
-        const userRaw = await AsyncStorage.getItem('auth_user');
+        const userRaw = await secureGetItem('auth_user');
         const currentUser = userRaw ? JSON.parse(userRaw) : null;
         const params = {status: 'planned'};
         if (currentUser?._id) {
@@ -164,7 +165,7 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['auth_token', 'auth_user', 'server_url', 'cached_routes']);
+          await secureMultiRemove(['auth_token', 'auth_user', 'server_url', 'cached_routes']);
           navigation.replace('Login');
         },
       },

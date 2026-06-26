@@ -12,7 +12,6 @@ import {
   Modal,
   Linking,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {
@@ -23,6 +22,7 @@ import {
 import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import Geolocation from 'react-native-geolocation-service';
 import api from '../services/api';
+import {secureGetItem} from '../services/secureStorage';
 import {addToQueue} from '../services/offline';
 import OfflineBanner from '../components/OfflineBanner';
 
@@ -145,10 +145,14 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
       Alert.alert(t('required'), t('describe_container'));
       return;
     }
+    if (notes.length > 1000 || overfillReason.length > 500) {
+      Alert.alert(t('error'), t('fields_required'));
+      return;
+    }
     setSubmitting(true);
 
     const location = await getCurrentLocation();
-    const userRaw = await AsyncStorage.getItem('auth_user');
+    const userRaw = await secureGetItem('auth_user');
     const user = userRaw ? JSON.parse(userRaw) : {};
 
     const overfillNote = overfill ? `[Overfill >100%] ${overfillReason.trim()}` : '';
