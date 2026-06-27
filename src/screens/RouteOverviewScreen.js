@@ -195,6 +195,10 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
             javaScriptEnabled
             domStorageEnabled
             mixedContentMode="never"
+            allowFileAccess={false}
+            allowFileAccessFromFileURLs={false}
+            allowUniversalAccessFromFileURLs={false}
+            cacheEnabled={false}
           />
         ) : (
           <View style={styles.mapOffline}>

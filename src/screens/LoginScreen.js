@@ -173,6 +173,7 @@ export default function LoginScreen({navigation}) {
       Alert.alert(t('login_failed'), message);
       if (!companyLocked) await AsyncStorage.removeItem('server_url');
     } finally {
+      setPassword('');
       setLoading(false);
     }
   }

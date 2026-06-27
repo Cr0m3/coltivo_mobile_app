@@ -109,9 +109,14 @@ export default function RouteListScreen({navigation}) {
   }, []);
 
   async function loadUser() {
-    const raw = await AsyncStorage.getItem('auth_user');
-    if (raw) {
-      setUser(JSON.parse(raw));
+    try {
+      const raw = await AsyncStorage.getItem('auth_user');
+      if (raw) {
+        setUser(JSON.parse(raw));
+      }
+    } catch {
+      // Corrupted user data — clear it to force re-login
+      await AsyncStorage.removeItem('auth_user');
     }
   }
 
@@ -164,7 +169,7 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['auth_token', 'auth_user', 'server_url', 'cached_routes']);
+          await AsyncStorage.multiRemove(['auth_token', 'auth_user', 'server_url', 'cached_routes', 'offline_queue']);
           navigation.replace('Login');
         },
       },
@@ -201,6 +206,10 @@ export default function RouteListScreen({navigation}) {
               javaScriptEnabled
               domStorageEnabled
               mixedContentMode="never"
+              allowFileAccess={false}
+              allowFileAccessFromFileURLs={false}
+              allowUniversalAccessFromFileURLs={false}
+              cacheEnabled={false}
               onMessage={e => {
                 if (e.nativeEvent.data === 'dragStart') setScrollEnabled(false);
                 if (e.nativeEvent.data === 'dragEnd') setScrollEnabled(true);
