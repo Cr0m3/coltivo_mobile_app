@@ -44,6 +44,9 @@ export default function LoginScreen({navigation}) {
   const [configScanVisible, setConfigScanVisible] = useState(false);
   const [configScanned, setConfigScanned] = useState(false);
 
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockoutUntil, setLockoutUntil] = useState(0);
+
   const {hasPermission, requestPermission} = useCameraPermission();
   const device = useCameraDevice('back');
 
@@ -121,6 +124,13 @@ export default function LoginScreen({navigation}) {
   }
 
   async function handleLogin() {
+    const now = Date.now();
+    if (lockoutUntil > now) {
+      const secondsLeft = Math.ceil((lockoutUntil - now) / 1000);
+      Alert.alert(t('error'), t('login_failed_msg') + ` (${secondsLeft}s)`);
+      return;
+    }
+
     if (!companyName.trim() || !username.trim() || !password) {
       Alert.alert(t('error'), t('fields_required'));
       return;
@@ -159,6 +169,8 @@ export default function LoginScreen({navigation}) {
       await AsyncStorage.setItem('auth_user', JSON.stringify(user));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
+      setFailedAttempts(0);
+      setLockoutUntil(0);
       navigation.replace('RouteList');
     } catch (err) {
       const status = err?.response?.status;
@@ -169,6 +181,12 @@ export default function LoginScreen({navigation}) {
         message = t('company_not_found') || t('login_failed_msg');
       } else {
         message = t('login_failed_msg');
+      }
+      const newAttempts = failedAttempts + 1;
+      setFailedAttempts(newAttempts);
+      if (newAttempts >= 5) {
+        const lockoutMs = Math.min(30000 * Math.pow(2, newAttempts - 5), 300000);
+        setLockoutUntil(Date.now() + lockoutMs);
       }
       Alert.alert(t('login_failed'), message);
       if (!companyLocked) await AsyncStorage.removeItem('server_url');

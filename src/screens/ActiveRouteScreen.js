@@ -137,6 +137,8 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     });
   }
 
+  const MAX_NOTES_LENGTH = 1000;
+
   async function handleSubmit() {
     if (!currentBin) {
       return;
@@ -145,11 +147,20 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
       Alert.alert(t('required'), t('describe_container'));
       return;
     }
+    if (notes.length > MAX_NOTES_LENGTH || overfillReason.length > MAX_NOTES_LENGTH) {
+      Alert.alert(t('error'), t('fields_required'));
+      return;
+    }
     setSubmitting(true);
 
     const location = await getCurrentLocation();
     const userRaw = await AsyncStorage.getItem('auth_user');
-    const user = userRaw ? JSON.parse(userRaw) : {};
+    let user = {};
+    try {
+      user = userRaw ? JSON.parse(userRaw) : {};
+    } catch {
+      user = {};
+    }
 
     const overfillNote = overfill ? `[Overfill >100%] ${overfillReason.trim()}` : '';
     const combinedNotes = [notes, overfillNote].filter(Boolean).join('\n');
@@ -194,6 +205,10 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     }
     if (!manualReason.trim()) {
       Alert.alert(t('required'), t('enter_reason'));
+      return;
+    }
+    if (manualCode.length > 200 || manualReason.length > MAX_NOTES_LENGTH) {
+      Alert.alert(t('error'), t('fields_required'));
       return;
     }
     if (manualCode.trim() !== expected) {

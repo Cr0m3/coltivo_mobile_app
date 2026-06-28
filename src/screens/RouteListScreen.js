@@ -55,6 +55,7 @@ function buildMiniMapHTML(markers) {
   const boundsPoints = safe.map(m => `[${Number(m.lat)},${Number(m.lng)}]`).join(',');
   return `<!DOCTYPE html>
 <html><head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://unpkg.com 'unsafe-inline'; style-src https://unpkg.com 'unsafe-inline'; img-src https://*.tile.openstreetmap.org data:; connect-src 'none';">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -111,7 +112,14 @@ export default function RouteListScreen({navigation}) {
   async function loadUser() {
     const raw = await AsyncStorage.getItem('auth_user');
     if (raw) {
-      setUser(JSON.parse(raw));
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && typeof parsed._id === 'string') {
+          setUser(parsed);
+        }
+      } catch {
+        await AsyncStorage.removeItem('auth_user');
+      }
     }
   }
 
@@ -123,7 +131,12 @@ export default function RouteListScreen({navigation}) {
 
       if (online) {
         const userRaw = await AsyncStorage.getItem('auth_user');
-        const currentUser = userRaw ? JSON.parse(userRaw) : null;
+        let currentUser = null;
+        try {
+          currentUser = userRaw ? JSON.parse(userRaw) : null;
+        } catch {
+          currentUser = null;
+        }
         const params = {status: 'planned'};
         if (currentUser?._id) {
           params.driver = currentUser._id;
@@ -134,12 +147,19 @@ export default function RouteListScreen({navigation}) {
         await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
       } else {
         const cached = await AsyncStorage.getItem('cached_routes');
-        setRoutes(cached ? JSON.parse(cached) : []);
+        try {
+          setRoutes(cached ? JSON.parse(cached) : []);
+        } catch {
+          setRoutes([]);
+        }
       }
     } catch (err) {
-      // Fall back to cache on error
       const cached = await AsyncStorage.getItem('cached_routes');
-      setRoutes(cached ? JSON.parse(cached) : []);
+      try {
+        setRoutes(cached ? JSON.parse(cached) : []);
+      } catch {
+        setRoutes([]);
+      }
     }
 
     const queue = await getQueue();

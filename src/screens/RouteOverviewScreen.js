@@ -97,6 +97,7 @@ function buildLeafletHTML(markers) {
   return `<!DOCTYPE html>
 <html>
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://unpkg.com 'unsafe-inline'; style-src https://unpkg.com 'unsafe-inline'; img-src https://*.tile.openstreetmap.org data:; connect-src 'none';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -230,7 +231,7 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
                         style={[
                           styles.fillFg,
                           {
-                            width: `${bin.fillLevel}%`,
+                            width: `${Math.max(0, Math.min(100, Number(bin.fillLevel) || 0))}%`,
                             backgroundColor:
                               bin.fillLevel > 80
                                 ? '#e74c3c'
@@ -241,7 +242,7 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
                         ]}
                       />
                     </View>
-                    <Text style={styles.fillLabel}>{bin.fillLevel}%</Text>
+                    <Text style={styles.fillLabel}>{Math.max(0, Math.min(999, Number(bin.fillLevel) || 0))}%</Text>
                   </View>
                 )}
               </View>

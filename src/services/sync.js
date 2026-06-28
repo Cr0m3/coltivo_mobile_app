@@ -42,7 +42,12 @@ async function refreshRouteCache() {
     if (!userRaw) {
       return;
     }
-    const user = JSON.parse(userRaw);
+    let user;
+    try {
+      user = JSON.parse(userRaw);
+    } catch {
+      return;
+    }
     const response = await api.get('/routes', {
       params: {driver: user._id, status: 'planned'},
     });
