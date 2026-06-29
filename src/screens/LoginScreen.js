@@ -22,6 +22,7 @@ import {
 import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import api from '../services/api';
 import appConfig from '../config/appConfig';
+import {setSecureItem} from '../services/secureStorage';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 
 function companyNameToSlug(name) {
@@ -155,10 +156,11 @@ export default function LoginScreen({navigation}) {
         return;
       }
 
-      await AsyncStorage.setItem('auth_token', token);
-      await AsyncStorage.setItem('auth_user', JSON.stringify(user));
+      await setSecureItem('auth_token', token);
+      await setSecureItem('auth_user', JSON.stringify(user));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
+      setPassword('');
       navigation.replace('RouteList');
     } catch (err) {
       const status = err?.response?.status;

@@ -5,6 +5,7 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import i18next from './src/i18n';
+import {getSecureItem} from './src/services/secureStorage';
 
 import LoginScreen from './src/screens/LoginScreen';
 import RouteListScreen from './src/screens/RouteListScreen';
@@ -22,7 +23,7 @@ export default function App() {
   // Restore stored language and determine initial screen before first render
   useEffect(() => {
     Promise.all([
-      AsyncStorage.getItem('auth_token'),
+      getSecureItem('auth_token'),
       AsyncStorage.getItem('app_language'),
     ]).then(([token, lang]) => {
       if (lang) {
