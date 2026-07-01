@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useTranslation} from 'react-i18next';
+import {setAuthToken} from '../services/secureStorage';
 import {
   Camera,
   useCameraDevice,
@@ -57,7 +58,11 @@ export default function LoginScreen({navigation}) {
         if (!raw) return;
         try {
           const cfg = JSON.parse(raw);
-          if (cfg.type !== 'coltivo_config' || !cfg.companyName || !cfg.serverUrl) return;
+          if (
+            cfg.type !== 'coltivo_config' ||
+            typeof cfg.companyName !== 'string' || !cfg.companyName.trim() ||
+            typeof cfg.serverUrl !== 'string' || !cfg.serverUrl.trim()
+          ) return;
 
           // Validate server URL: must be a valid HTTPS URL
           const trimmedUrl = cfg.serverUrl.trim();
@@ -155,7 +160,7 @@ export default function LoginScreen({navigation}) {
         return;
       }
 
-      await AsyncStorage.setItem('auth_token', token);
+      await setAuthToken(token);
       await AsyncStorage.setItem('auth_user', JSON.stringify(user));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
