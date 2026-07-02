@@ -48,6 +48,8 @@ i18next.use(initReactI18next).init({
     ro: {translation: ro},
     cs: {translation: cs},
   },
+  // escapeValue is false because React Native Text components are not HTML — no XSS risk.
+  // IMPORTANT: never interpolate i18n values into WebView HTML strings directly.
   interpolation: {escapeValue: false},
   compatibilityJSON: 'v4',
 });

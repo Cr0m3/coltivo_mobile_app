@@ -15,6 +15,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
+import {getSecureItem} from '../services/secureStorage';
 import {
   Camera,
   useCameraDevice,
@@ -148,8 +149,11 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     setSubmitting(true);
 
     const location = await getCurrentLocation();
-    const userRaw = await AsyncStorage.getItem('auth_user');
-    const user = userRaw ? JSON.parse(userRaw) : {};
+    const userRaw = await getSecureItem('auth_user');
+    let user = {};
+    if (userRaw) {
+      try { user = JSON.parse(userRaw); } catch { /* corrupted — send without driver id */ }
+    }
 
     const overfillNote = overfill ? `[Overfill >100%] ${overfillReason.trim()}` : '';
     const combinedNotes = [notes, overfillNote].filter(Boolean).join('\n');
@@ -353,6 +357,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setManualCode}
                 autoCapitalize="none"
                 autoCorrect={false}
+                maxLength={100}
               />
               <Text style={styles.modalLabel}>{t('manual_reason_label')}</Text>
               <TextInput
@@ -362,6 +367,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setManualReason}
                 multiline
                 numberOfLines={3}
+                maxLength={500}
               />
               <View style={styles.modalActions}>
                 <TouchableOpacity
@@ -451,6 +457,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 onChangeText={setOverfillReason}
                 multiline
                 numberOfLines={3}
+                maxLength={500}
               />
             </>
           )}
