@@ -13,7 +13,9 @@ export async function getQueue() {
 
 export async function addToQueue(collection) {
   const queue = await getQueue();
-  const _id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const randomBytes = new Uint8Array(8);
+  crypto.getRandomValues(randomBytes);
+  const _id = Date.now().toString(36) + Array.from(randomBytes).map(b => b.toString(16).padStart(2, '0')).join('');
   queue.push({...collection, _id, _timestamp: Date.now()});
   await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
   return queue.length;

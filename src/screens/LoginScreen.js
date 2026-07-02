@@ -23,6 +23,17 @@ import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import api from '../services/api';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
+import {setSecureItem, removeSecureItem} from '../services/secureStorage';
+
+// Allowed server hostname suffixes for QR-based server configuration.
+// Any URL scanned from a QR code must match one of these suffixes.
+const ALLOWED_SERVER_HOSTNAMES = ['.coltivo.de', 'app.coltivo.de'];
+
+function isAllowedServerHostname(hostname) {
+  return ALLOWED_SERVER_HOSTNAMES.some(
+    allowed => hostname === allowed || hostname.endsWith(allowed),
+  );
+}
 
 function companyNameToSlug(name) {
   return name
@@ -70,6 +81,10 @@ export default function LoginScreen({navigation}) {
           }
           if (parsedUrl.protocol !== 'https:') {
             Alert.alert(t('error'), t('https_required') || 'Server URL must use HTTPS');
+            return;
+          }
+          if (!isAllowedServerHostname(parsedUrl.hostname)) {
+            Alert.alert(t('error'), t('untrusted_server') || 'Server URL is not a trusted Coltivo server');
             return;
           }
 
@@ -155,8 +170,8 @@ export default function LoginScreen({navigation}) {
         return;
       }
 
-      await AsyncStorage.setItem('auth_token', token);
-      await AsyncStorage.setItem('auth_user', JSON.stringify(user));
+      await setSecureItem('auth_token', token);
+      await setSecureItem('auth_user', JSON.stringify(user));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
       navigation.replace('RouteList');

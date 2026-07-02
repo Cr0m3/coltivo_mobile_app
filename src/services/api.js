@@ -1,6 +1,7 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
+import {getSecureItem, removeSecureItem} from './secureStorage';
 
 const api = axios.create({
   timeout: 15000,
@@ -21,7 +22,7 @@ api.interceptors.request.use(async config => {
     }
   }
 
-  const token = await AsyncStorage.getItem('auth_token');
+  const token = await getSecureItem('auth_token');
   if (token) {
     config.headers['x-auth-token'] = token;
   }
@@ -34,7 +35,8 @@ api.interceptors.response.use(
   response => response,
   async error => {
     if (error.response?.status === 401) {
-      await AsyncStorage.multiRemove(['auth_token', 'auth_user']);
+      await removeSecureItem('auth_token');
+      await removeSecureItem('auth_user');
       DeviceEventEmitter.emit('session_expired');
     }
     return Promise.reject(error);
