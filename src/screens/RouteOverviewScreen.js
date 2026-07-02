@@ -151,7 +151,7 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
         const bin = item.bin ?? item;
         const lat = bin?.coordinates?.lat;
         const lng = bin?.coordinates?.lng;
-        if (!lat || !lng) {
+        if (!isValidCoord(lat, lng)) {
           return null;
         }
         return {
@@ -212,7 +212,7 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
         {bins.map((item, index) => {
           const bin = item.bin ?? item;
           const address = formatAddress(bin.address ?? bin.location?.address, t('unknown_address'));
-          const hasCoords = !!(bin?.coordinates?.lat && bin?.coordinates?.lng);
+          const hasCoords = isValidCoord(bin?.coordinates?.lat, bin?.coordinates?.lng);
 
           return (
             <View key={bin._id ?? index} style={styles.stopCard}>

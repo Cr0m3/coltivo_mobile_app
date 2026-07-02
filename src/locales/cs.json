@@ -59,7 +59,7 @@
   "bin_scanned_ok": "Popelnice byla úspěšně naskenována.",
   "wrong_qr": "Nesprávný QR kód",
   "wrong_qr_msg": "Naskenováno: {{scanned}}\nOčekáváno: {{expected}}\n\nProsím naskenujte správnou popelnici.",
-    "scan_setup_qr": "Scan Setup QR",
+  "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
   "permission_required": "Vyžadováno oprávnění",
@@ -89,5 +89,12 @@
   "no_network": "Žádné síťové připojení",
   "queued_count": "{{count}} ve frontě",
   "bin_progress": "Popelnice {{current}} z {{total}}",
-  "map_offline": "Mapa není dostupná offline"
+  "map_offline": "Mapa není dostupná offline",
+  "invalid_credentials": "Neplatné uživatelské jméno nebo heslo",
+  "company_not_found": "Společnost nenalezena",
+  "invalid_server_url": "Neplatná adresa serveru",
+  "https_required": "Adresa serveru musí používat HTTPS",
+  "untrusted_server": "Adresa serveru není důvěryhodný server Coltivo",
+  "location_permission_title": "Oprávnění k poloze",
+  "location_permission": "Přístup k poloze je potřebný pro zaznamenání místa každého svozu."
 }

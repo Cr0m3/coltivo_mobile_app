@@ -80,7 +80,7 @@ function getMiniMapMarkers(route) {
       const bin = item.bin ?? item;
       const lat = bin?.coordinates?.lat;
       const lng = bin?.coordinates?.lng;
-      if (!lat || !lng) {
+      if (!isValidCoord(lat, lng)) {
         return null;
       }
       return {lat, lng};
@@ -159,6 +159,13 @@ export default function RouteListScreen({navigation}) {
   useEffect(() => {
     loadRoutes();
   }, [loadRoutes]);
+
+  // Reload whenever the screen regains focus (e.g. returning here after a
+  // route was completed) so finished routes drop out of the list.
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', loadRoutes);
+    return unsubscribe;
+  }, [navigation, loadRoutes]);
 
   function onRefresh() {
     setRefreshing(true);

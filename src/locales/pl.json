@@ -61,7 +61,7 @@
   "bin_scanned_ok": "Pojemnik zeskanowany pomyślnie.",
   "wrong_qr": "Błędny kod QR",
   "wrong_qr_msg": "Zeskanowano: {{scanned}}\nOczekiwano: {{expected}}\n\nProszę zeskanować właściwy pojemnik.",
-    "scan_setup_qr": "Scan Setup QR",
+  "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
   "permission_required": "Wymagane uprawnienie",
@@ -91,5 +91,12 @@
   "no_network": "Brak połączenia sieciowego",
   "queued_count": "{{count}} w kolejce",
   "bin_progress": "Pojemnik {{current}} z {{total}}",
-  "map_offline": "Mapa niedostępna offline"
+  "map_offline": "Mapa niedostępna offline",
+  "invalid_credentials": "Nieprawidłowa nazwa użytkownika lub hasło",
+  "company_not_found": "Nie znaleziono firmy",
+  "invalid_server_url": "Nieprawidłowy adres URL serwera",
+  "https_required": "Adres URL serwera musi używać HTTPS",
+  "untrusted_server": "Adres URL serwera nie jest zaufanym serwerem Coltivo",
+  "location_permission_title": "Uprawnienie do lokalizacji",
+  "location_permission": "Dostęp do lokalizacji jest potrzebny, aby zarejestrować miejsce każdego odbioru."
 }
