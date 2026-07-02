@@ -11,6 +11,7 @@ import {
   TextInput,
   Modal,
   Linking,
+  PermissionsAndroid,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
@@ -108,7 +109,40 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     setScanning(true);
   }
 
+  // Returns true if we hold (or were just granted) fine-location permission.
+  // On Android 6+ the permission must be requested at runtime — without this
+  // getCurrentPosition always hits the error callback and records (0, 0).
+  async function ensureLocationPermission() {
+    if (Platform.OS !== 'android') {
+      return true;
+    }
+    try {
+      const already = await PermissionsAndroid.check(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      );
+      if (already) {
+        return true;
+      }
+      const result = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        {
+          title: t('location_permission_title'),
+          message: t('location_permission'),
+          buttonPositive: t('confirm'),
+          buttonNegative: t('cancel'),
+        },
+      );
+      return result === PermissionsAndroid.RESULTS.GRANTED;
+    } catch {
+      return false;
+    }
+  }
+
   async function getCurrentLocation() {
+    const hasLocation = await ensureLocationPermission();
+    if (!hasLocation) {
+      return {lat: 0, lng: 0};
+    }
     return new Promise(resolve => {
       Geolocation.getCurrentPosition(
         pos => resolve({lat: pos.coords.latitude, lng: pos.coords.longitude}),

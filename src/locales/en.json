@@ -89,5 +89,12 @@
   "no_network": "No network connection",
   "queued_count": "{{count}} queued",
   "bin_progress": "Bin {{current}} of {{total}}",
-  "map_offline": "Map unavailable offline"
+  "map_offline": "Map unavailable offline",
+  "invalid_credentials": "Invalid username or password",
+  "company_not_found": "Company not found",
+  "invalid_server_url": "Invalid server URL",
+  "https_required": "Server URL must use HTTPS",
+  "untrusted_server": "Server URL is not a trusted Coltivo server",
+  "location_permission_title": "Location permission",
+  "location_permission": "Location access is needed to record where each collection took place."
 }

@@ -59,7 +59,7 @@
   "bin_scanned_ok": "Container scanat cu succes.",
   "wrong_qr": "Cod QR greșit",
   "wrong_qr_msg": "Scanat: {{scanned}}\nAșteptat: {{expected}}\n\nVă rugăm să scanați containerul corect.",
-    "scan_setup_qr": "Scan Setup QR",
+  "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
   "permission_required": "Permisiune necesară",
@@ -89,5 +89,12 @@
   "no_network": "Fără conexiune la rețea",
   "queued_count": "{{count}} în coadă",
   "bin_progress": "Containerul {{current}} din {{total}}",
-  "map_offline": "Harta indisponibilă offline"
+  "map_offline": "Harta indisponibilă offline",
+  "invalid_credentials": "Nume de utilizator sau parolă incorecte",
+  "company_not_found": "Compania nu a fost găsită",
+  "invalid_server_url": "URL server invalid",
+  "https_required": "URL-ul serverului trebuie să folosească HTTPS",
+  "untrusted_server": "URL-ul serverului nu este un server Coltivo de încredere",
+  "location_permission_title": "Permisiune locație",
+  "location_permission": "Accesul la locație este necesar pentru a înregistra unde a avut loc fiecare colectare."
 }
