@@ -2,6 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
+import {isAllowedServerHostname} from '../utils/serverValidation';
 
 const api = axios.create({
   timeout: 15000,
@@ -14,7 +15,7 @@ api.interceptors.request.use(async config => {
     // Only allow HTTPS URLs as the base
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && isAllowedServerHostname(parsed.hostname)) {
         config.baseURL = serverUrl;
       }
     } catch {
