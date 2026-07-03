@@ -1,0 +1,25 @@
+appId: com.driverapp
+---
+# Read the expected QR code shown on the bin card ("QR: <value>").
+- copyTextFrom:
+    id: "bin-qr-value"
+- evalScript: ${output.qr = maestro.copiedText.replace('QR: ', '').trim()}
+
+# Open the manual-entry modal and enter the exact code + a reason.
+- tapOn:
+    id: "bin-manual-open"
+- tapOn:
+    id: "bin-manual-input"
+- inputText: ${output.qr}
+- tapOn:
+    id: "bin-manual-reason"
+- inputText: "E2E automated run"
+- hideKeyboard
+- tapOn:
+    id: "bin-manual-confirm"
+
+# Pick a fill level (50%) and submit this bin.
+- tapOn:
+    id: "fill-50"
+- tapOn:
+    id: "bin-submit"

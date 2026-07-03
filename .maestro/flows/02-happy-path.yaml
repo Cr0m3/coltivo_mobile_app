@@ -1,0 +1,25 @@
+appId: com.driverapp
+---
+- runFlow: 01-login.yaml
+
+# Open the first planned route and start it.
+- tapOn:
+    id: "route-open"
+- assertVisible:
+    id: "route-start"
+- tapOn:
+    id: "route-start"
+
+# Collect bins until the completion dialog shows up.
+- repeat:
+    while:
+      notVisible: "Route Complete"
+    commands:
+      - runFlow: ../helpers/collect-bin.yaml
+
+# Dismiss the native completion dialog (English locale).
+- tapOn: "Done"
+
+# Back on the route list.
+- assertVisible:
+    id: "route-open"
