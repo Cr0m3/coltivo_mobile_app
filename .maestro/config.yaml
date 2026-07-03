@@ -1,0 +1,3 @@
+# Shared Maestro configuration for the driver bot.
+# Secrets are provided at run time via `maestro test -e KEY=VALUE ...`.
+appId: com.driverapp
