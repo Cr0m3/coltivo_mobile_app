@@ -1,0 +1,25 @@
+appId: com.driverapp
+---
+- launchApp:
+    clearState: true
+
+- tapOn:
+    id: "login-company"
+- inputText: "${COMPANY}"
+
+- tapOn:
+    id: "login-username"
+- inputText: "${DRIVER_USER}"
+
+- tapOn:
+    id: "login-password"
+- inputText: "${DRIVER_PASS}"
+
+- hideKeyboard
+
+- tapOn:
+    id: "login-submit"
+
+# Landed on the route list: at least one route is openable.
+- assertVisible:
+    id: "route-open"
