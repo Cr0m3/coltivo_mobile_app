@@ -260,6 +260,7 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
 
       <View style={styles.footer}>
         <TouchableOpacity
+          testID="route-start"
           style={styles.startButton}
           onPress={() => navigation.replace('ActiveRoute', {route})}>
           <Text style={styles.startButtonText}>{t('start_route')}</Text>

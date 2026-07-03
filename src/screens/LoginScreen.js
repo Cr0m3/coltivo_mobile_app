@@ -240,6 +240,7 @@ export default function LoginScreen({navigation}) {
             )}
           </View>
           <TextInput
+            testID="login-company"
             style={[styles.input, companyLocked && styles.inputLocked]}
             placeholder={t('company_placeholder')}
             value={companyName}
@@ -251,6 +252,7 @@ export default function LoginScreen({navigation}) {
 
           <Text style={styles.label}>{t('username')}</Text>
           <TextInput
+            testID="login-username"
             style={styles.input}
             placeholder={t('username_placeholder')}
             value={username}
@@ -261,6 +263,7 @@ export default function LoginScreen({navigation}) {
 
           <Text style={styles.label}>{t('password')}</Text>
           <TextInput
+            testID="login-password"
             style={styles.input}
             placeholder={t('password')}
             value={password}
@@ -269,6 +272,7 @@ export default function LoginScreen({navigation}) {
           />
 
           <TouchableOpacity
+            testID="login-submit"
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleLogin}
             disabled={loading}>
