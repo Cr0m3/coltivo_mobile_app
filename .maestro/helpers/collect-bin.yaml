@@ -23,3 +23,9 @@ appId: com.driverapp
     id: "fill-50"
 - tapOn:
     id: "bin-submit"
+
+# The app shows a native "Submitted" confirmation dialog after each submit
+# (ActiveRouteScreen handleSubmit). Dismiss it so the next bin card is reachable.
+# RN's default single-button alert uses the built-in "OK" label.
+- tapOn:
+    text: "OK"

@@ -11,6 +11,10 @@ appId: com.driverapp
     id: "route-start"
 
 # Collect bins until the completion dialog shows up.
+# Each collect-bin.yaml run dismisses that bin's "Submitted" alert internally.
+# On the final bin, dismissing "Submitted" reveals the queued "Route Complete"
+# dialog (Android surfaces native alerts sequentially), which then fails the
+# `notVisible` check below and exits the loop; "Done" is tapped afterward.
 - repeat:
     while:
       notVisible: "Route Complete"

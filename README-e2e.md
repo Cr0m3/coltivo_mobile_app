@@ -44,6 +44,10 @@ The bot reads each bin's expected QR code off the screen and enters it through
 the manual path with the reason `E2E automated run`, so the seed route's bin
 codes do not need to be configured.
 
+> The flow dismisses native/i18n dialog buttons by their rendered text
+> ("OK" after each bin submit, "Done" at route completion), so it assumes an
+> **English device locale** on the emulator.
+
 ## Scope
 
 Happy path only. Offline sync, error cases, real camera scans, iOS, and CI are
