@@ -1,0 +1,31 @@
+appId: com.driverapp
+---
+# Read the expected QR code shown on the bin card ("QR: <value>").
+- copyTextFrom:
+    id: "bin-qr-value"
+- evalScript: ${output.qr = maestro.copiedText.replace('QR: ', '').trim()}
+
+# Open the manual-entry modal and enter the exact code + a reason.
+- tapOn:
+    id: "bin-manual-open"
+- tapOn:
+    id: "bin-manual-input"
+- inputText: ${output.qr}
+- tapOn:
+    id: "bin-manual-reason"
+- inputText: "E2E automated run"
+- hideKeyboard
+- tapOn:
+    id: "bin-manual-confirm"
+
+# Pick a fill level (50%) and submit this bin.
+- tapOn:
+    id: "fill-50"
+- tapOn:
+    id: "bin-submit"
+
+# The app shows a native "Submitted" confirmation dialog after each submit
+# (ActiveRouteScreen handleSubmit). Dismiss it so the next bin card is reachable.
+# RN's default single-button alert uses the built-in "OK" label.
+- tapOn:
+    text: "OK"

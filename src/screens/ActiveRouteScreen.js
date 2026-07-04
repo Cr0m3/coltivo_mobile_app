@@ -342,7 +342,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
           <View style={styles.binCardRow}>
             <View style={styles.binCardText}>
               <Text style={styles.binAddress}>{address}</Text>
-              <Text style={styles.binQR}>QR: {qrCode}</Text>
+              <Text testID="bin-qr-value" style={styles.binQR}>QR: {qrCode}</Text>
             </View>
             <View style={styles.navIcon}>
               <Text style={styles.navIconText}>↗</Text>
@@ -366,6 +366,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                 <Text style={styles.scanButtonText}>{t('scan_qr')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
+                testID="bin-manual-open"
                 style={styles.manualButton}
                 onPress={() => setManualModalVisible(true)}>
                 <Text style={styles.manualButtonText}>{t('enter_manual')}</Text>
@@ -385,6 +386,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
               <Text style={styles.modalTitle}>{t('manual_entry_title')}</Text>
               <Text style={styles.modalLabel}>{t('bin_code_label')}</Text>
               <TextInput
+                testID="bin-manual-input"
                 style={styles.modalInput}
                 placeholder={t('bin_code_placeholder')}
                 value={manualCode}
@@ -395,6 +397,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
               />
               <Text style={styles.modalLabel}>{t('manual_reason_label')}</Text>
               <TextInput
+                testID="bin-manual-reason"
                 style={[styles.modalInput, styles.modalInputMultiline]}
                 placeholder={t('manual_reason_placeholder')}
                 value={manualReason}
@@ -413,7 +416,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
                   }}>
                   <Text style={styles.modalCancelText}>{t('cancel')}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.modalConfirm} onPress={handleManualSubmit}>
+                <TouchableOpacity testID="bin-manual-confirm" style={styles.modalConfirm} onPress={handleManualSubmit}>
                   <Text style={styles.modalConfirmText}>{t('confirm')}</Text>
                 </TouchableOpacity>
               </View>
@@ -444,6 +447,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
               {FILL_STEPS.map(step => (
                 <TouchableOpacity
                   key={step}
+                  testID={`fill-${step}`}
                   style={[styles.fillStep, fillPercentage === step && styles.fillStepActive]}
                   onPress={() => setFillPercentage(step)}>
                   <Text
@@ -504,6 +508,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
           </TouchableOpacity>
 
           <TouchableOpacity
+            testID="bin-submit"
             style={[styles.submitButton, submitting && styles.buttonDisabled]}
             onPress={handleSubmit}
             disabled={submitting}>

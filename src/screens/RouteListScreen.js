@@ -226,6 +226,7 @@ export default function RouteListScreen({navigation}) {
           </View>
         ) : null}
         <TouchableOpacity
+          testID="route-open"
           style={styles.startButton}
           onPress={() => navigation.navigate('RouteOverview', {route: item})}>
           <Text style={styles.startButtonText}>{t('view_route')}</Text>
