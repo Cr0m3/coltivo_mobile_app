@@ -25,14 +25,10 @@ import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 import {setSecureItem, removeSecureItem} from '../services/secureStorage';
 
-// Allowed server hostname suffixes for QR-based server configuration.
-// Any URL scanned from a QR code must match one of these suffixes.
-const ALLOWED_SERVER_HOSTNAMES = ['.coltivo.de', 'app.coltivo.de'];
-
+// Allowed server hostnames for QR-based server configuration.
+// Accepts the primary app domain or any *.coltivo.de subdomain.
 function isAllowedServerHostname(hostname) {
-  return ALLOWED_SERVER_HOSTNAMES.some(
-    allowed => hostname === allowed || hostname.endsWith(allowed),
-  );
+  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
 }
 
 function companyNameToSlug(name) {
