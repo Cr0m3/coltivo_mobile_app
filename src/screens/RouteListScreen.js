@@ -56,6 +56,7 @@ function buildMiniMapHTML(markers) {
   const boundsPoints = safe.map(m => `[${Number(m.lat)},${Number(m.lng)}]`).join(',');
   return `<!DOCTYPE html>
 <html><head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com; style-src 'unsafe-inline' https://unpkg.com; img-src https://*.tile.openstreetmap.org data: blob:; connect-src 'none';">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
