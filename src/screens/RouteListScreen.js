@@ -15,7 +15,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
-import {getQueue} from '../services/offline';
+import {getQueue, clearQueue} from '../services/offline';
 import {getSecureItem, removeSecureItem} from '../services/secureStorage';
 
 function isValidCoord(lat, lng) {
@@ -57,8 +57,10 @@ function buildMiniMapHTML(markers) {
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
 </head><body>
   <div id="map"></div>
@@ -180,6 +182,7 @@ export default function RouteListScreen({navigation}) {
         style: 'destructive',
         onPress: async () => {
           await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          await clearQueue();
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
           navigation.replace('Login');
