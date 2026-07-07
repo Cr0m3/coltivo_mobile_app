@@ -88,10 +88,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
           setScanning(false);
           Alert.alert(t('qr_verified'), t('bin_scanned_ok'));
         } else {
-          Alert.alert(
-            t('wrong_qr'),
-            t('wrong_qr_msg', {scanned: code, expected}),
-          );
+          Alert.alert(t('wrong_qr'), t('wrong_qr_msg'));
         }
       },
       [scanning, currentBin],

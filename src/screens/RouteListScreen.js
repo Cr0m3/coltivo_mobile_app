@@ -54,11 +54,16 @@ function buildMiniMapHTML(markers) {
     .join('');
   const polylinePoints = safe.map(m => `[${Number(m.lat)},${Number(m.lng)}]`).join(',');
   const boundsPoints = safe.map(m => `[${Number(m.lat)},${Number(m.lng)}]`).join(',');
+  // CSP restricts what the embedded Leaflet code can do:
+  //   connect-src 'none'  — blocks XHR/fetch so a compromised CDN script can't exfiltrate data
+  //   object-src 'none'   — blocks Flash/plugin embedding
+  //   base-uri 'none'     — prevents base-tag injection that would redirect relative URLs
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://unpkg.com 'unsafe-inline'; style-src https://unpkg.com 'unsafe-inline'; img-src https://*.tile.openstreetmap.org data:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
 </head><body>
   <div id="map"></div>
@@ -218,6 +223,8 @@ export default function RouteListScreen({navigation}) {
               javaScriptEnabled
               domStorageEnabled
               mixedContentMode="never"
+              allowFileAccess={false}
+              allowUniversalAccessFromFileURLs={false}
               onMessage={e => {
                 if (e.nativeEvent.data === 'dragStart') setScrollEnabled(false);
                 if (e.nativeEvent.data === 'dragEnd') setScrollEnabled(true);

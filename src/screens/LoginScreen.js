@@ -173,14 +173,10 @@ export default function LoginScreen({navigation}) {
       navigation.replace('RouteList');
     } catch (err) {
       const status = err?.response?.status;
-      let message;
-      if (status === 401 || status === 403) {
-        message = t('invalid_credentials') || t('login_failed_msg');
-      } else if (status === 404) {
-        message = t('company_not_found') || t('login_failed_msg');
-      } else {
-        message = t('login_failed_msg');
-      }
+      const message =
+        status === 401 || status === 403 || status === 404
+          ? t('invalid_credentials') || t('login_failed_msg')
+          : t('login_failed_msg');
       Alert.alert(t('login_failed'), message);
       if (!companyLocked) await AsyncStorage.removeItem('server_url');
     } finally {
