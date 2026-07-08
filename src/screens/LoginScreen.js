@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, useMemo} from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useTranslation} from 'react-i18next';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   Camera,
   useCameraDevice,
@@ -24,6 +25,7 @@ import api from '../services/api';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 import {setSecureItem, removeSecureItem} from '../services/secureStorage';
+import {useTheme, type, radii, touchTarget} from '../theme';
 
 // Allowed server hostnames for QR-based server configuration.
 // Accepts the primary app domain or any *.coltivo.de subdomain.
@@ -41,10 +43,14 @@ function companyNameToSlug(name) {
 
 export default function LoginScreen({navigation}) {
   const {t, i18n} = useTranslation();
+  const insets = useSafeAreaInsets();
+  const {colors} = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [companyName, setCompanyName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [companyLocked, setCompanyLocked] = useState(false);
   const [langModalVisible, setLangModalVisible] = useState(false);
@@ -195,12 +201,17 @@ export default function LoginScreen({navigation}) {
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[
+          styles.container,
+          {paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24},
+        ]}
         keyboardShouldPersistTaps="handled">
 
         {/* Language picker button */}
         <TouchableOpacity
           style={styles.langButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('select_language')}
           onPress={() => setLangModalVisible(true)}>
           <Text style={styles.langButtonText}>
             {currentLang?.flag ?? '🌐'} {(currentLang?.code ?? 'en').toUpperCase()}
@@ -223,9 +234,10 @@ export default function LoginScreen({navigation}) {
 
         <View style={styles.form}>
           <View style={styles.labelRow}>
-            <Text style={styles.label}>{t('company')}</Text>
+            <Text style={styles.labelInRow}>{t('company')}</Text>
             {companyLocked && (
               <TouchableOpacity
+                hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
                 onPress={() => {
                   setCompanyLocked(false);
                   setCompanyName('');
@@ -239,6 +251,7 @@ export default function LoginScreen({navigation}) {
             testID="login-company"
             style={[styles.input, companyLocked && styles.inputLocked]}
             placeholder={t('company_placeholder')}
+            placeholderTextColor={colors.textMuted}
             value={companyName}
             onChangeText={setCompanyName}
             autoCapitalize="words"
@@ -251,20 +264,36 @@ export default function LoginScreen({navigation}) {
             testID="login-username"
             style={styles.input}
             placeholder={t('username_placeholder')}
+            placeholderTextColor={colors.textMuted}
             value={username}
             onChangeText={setUsername}
             autoCapitalize="none"
             autoCorrect={false}
+            autoComplete="username"
+            textContentType="username"
           />
 
-          <Text style={styles.label}>{t('password')}</Text>
+          <View style={styles.labelRow}>
+            <Text style={styles.labelInRow}>{t('password')}</Text>
+            <TouchableOpacity
+              hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
+              accessibilityRole="button"
+              onPress={() => setShowPassword(v => !v)}>
+              <Text style={styles.changeLink}>
+                {showPassword ? t('hide_password') : t('show_password')}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <TextInput
             testID="login-password"
             style={styles.input}
             placeholder={t('password')}
+            placeholderTextColor={colors.textMuted}
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={!showPassword}
+            autoComplete="password"
+            textContentType="password"
           />
 
           <TouchableOpacity
@@ -273,7 +302,7 @@ export default function LoginScreen({navigation}) {
             onPress={handleLogin}
             disabled={loading}>
             {loading ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={colors.onPrimary} />
             ) : (
               <Text style={styles.buttonText}>{t('login')}</Text>
             )}
@@ -286,7 +315,7 @@ export default function LoginScreen({navigation}) {
         visible={configScanVisible}
         animationType="slide"
         onRequestClose={() => setConfigScanVisible(false)}>
-        <View style={styles.flex}>
+        <View style={styles.scannerFlex}>
           {device ? (
             <Camera
               style={StyleSheet.absoluteFill}
@@ -295,7 +324,7 @@ export default function LoginScreen({navigation}) {
               {...cameraScanProps}
             />
           ) : null}
-          <View style={styles.scanOverlay}>
+          <View style={[styles.scanOverlay, {paddingBottom: insets.bottom + 24}]}>
             <Text style={styles.scanTitle}>{t('scan_setup_qr')}</Text>
             <Text style={styles.scanHint}>{t('scan_config_hint')}</Text>
             <TouchableOpacity
@@ -342,197 +371,211 @@ export default function LoginScreen({navigation}) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: {flex: 1, backgroundColor: '#f0f2f5'},
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
-  },
-  langButton: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  langButtonText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#374151',
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: '#1a1a2e',
-    textAlign: 'center',
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 40,
-  },
-  form: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  labelRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 6,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#444',
-    marginBottom: 6,
-    marginTop: 16,
-  },
-  changeLink: {
-    fontSize: 12,
-    color: '#2563eb',
-    fontWeight: '600',
-    marginTop: 16,
-  },
-  inputLocked: {
-    backgroundColor: '#f0f4ff',
-    color: '#374151',
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#1a1a2e',
-    backgroundColor: '#fafafa',
-  },
-  button: {
-    backgroundColor: '#2563eb',
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 28,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  // Scan Setup QR
-  scanConfigButton: {
-    backgroundColor: '#eff6ff',
-    borderWidth: 1,
-    borderColor: '#bfdbfe',
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  scanConfigText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2563eb',
-  },
-  scanOverlay: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    padding: 24,
-    alignItems: 'center',
-  },
-  scanTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#fff',
-    marginBottom: 8,
-  },
-  scanHint: {
-    fontSize: 14,
-    color: '#e5e7eb',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  scanCloseButton: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-  },
-  scanCloseText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#374151',
-  },
+const createStyles = colors =>
+  StyleSheet.create({
+    flex: {flex: 1, backgroundColor: colors.background},
+    scannerFlex: {flex: 1, backgroundColor: '#000'},
+    container: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      paddingHorizontal: 24,
+    },
+    langButton: {
+      alignSelf: 'flex-end',
+      backgroundColor: colors.surface,
+      borderRadius: radii.pill,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+      marginBottom: 16,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 1},
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    langButtonText: {
+      fontSize: type.label,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    title: {
+      fontSize: type.title,
+      fontWeight: '800',
+      color: colors.primary,
+      textAlign: 'center',
+      marginBottom: 4,
+    },
+    subtitle: {
+      fontSize: type.meta,
+      color: colors.textMuted,
+      textAlign: 'center',
+      marginBottom: 40,
+    },
+    form: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: 24,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 2},
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      elevation: 3,
+    },
+    labelRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 16,
+      marginBottom: 6,
+    },
+    label: {
+      fontSize: type.label,
+      fontWeight: '600',
+      color: colors.textSecondary,
+      marginBottom: 6,
+      marginTop: 16,
+    },
+    labelInRow: {
+      fontSize: type.label,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    changeLink: {
+      fontSize: type.small,
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    inputLocked: {
+      backgroundColor: colors.primaryTint,
+      color: colors.textSecondary,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: radii.sm,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: type.body,
+      color: colors.text,
+      backgroundColor: colors.inputBg,
+      minHeight: touchTarget,
+    },
+    button: {
+      backgroundColor: colors.primary,
+      borderRadius: radii.md,
+      paddingVertical: 16,
+      minHeight: touchTarget + 4,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 28,
+    },
+    buttonDisabled: {
+      opacity: 0.6,
+    },
+    buttonText: {
+      color: colors.onPrimary,
+      fontWeight: '700',
+      fontSize: type.body,
+    },
+    // Scan Setup QR
+    scanConfigButton: {
+      backgroundColor: colors.primaryTint,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      borderRadius: radii.md,
+      paddingVertical: 14,
+      minHeight: touchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 16,
+    },
+    scanConfigText: {
+      fontSize: type.label,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    scanOverlay: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: 'rgba(0,0,0,0.6)',
+      padding: 24,
+      alignItems: 'center',
+    },
+    scanTitle: {
+      fontSize: type.h2,
+      fontWeight: '700',
+      color: '#fff',
+      marginBottom: 8,
+    },
+    scanHint: {
+      fontSize: type.meta,
+      color: '#e5e7eb',
+      marginBottom: 20,
+      textAlign: 'center',
+    },
+    scanCloseButton: {
+      backgroundColor: '#fff',
+      borderRadius: radii.sm,
+      paddingVertical: 14,
+      paddingHorizontal: 32,
+      minHeight: touchTarget,
+      justifyContent: 'center',
+    },
+    scanCloseText: {
+      fontSize: type.body,
+      fontWeight: '600',
+      color: '#374151',
+    },
 
-  // Language modal
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 32,
-  },
-  langCard: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 20,
-    width: '100%',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  langTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1a1a2e',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  langOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 13,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    marginBottom: 4,
-  },
-  langOptionActive: {
-    backgroundColor: '#eff6ff',
-  },
-  langOptionText: {
-    fontSize: 15,
-    color: '#1a1a2e',
-    fontWeight: '500',
-  },
-  langCheck: {
-    fontSize: 16,
-    color: '#2563eb',
-    fontWeight: '700',
-  },
-});
+    // Language modal
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.45)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 32,
+    },
+    langCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.xl,
+      padding: 20,
+      width: '100%',
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 4},
+      shadowOpacity: 0.15,
+      shadowRadius: 12,
+      elevation: 8,
+    },
+    langTitle: {
+      fontSize: type.body,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 16,
+      textAlign: 'center',
+    },
+    langOption: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 13,
+      paddingHorizontal: 12,
+      minHeight: touchTarget,
+      borderRadius: radii.md,
+      marginBottom: 4,
+    },
+    langOptionActive: {
+      backgroundColor: colors.primaryTint,
+    },
+    langOptionText: {
+      fontSize: type.body,
+      color: colors.text,
+      fontWeight: '500',
+    },
+    langCheck: {
+      fontSize: type.body,
+      color: colors.primary,
+      fontWeight: '700',
+    },
+  });

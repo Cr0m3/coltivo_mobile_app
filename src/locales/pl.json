@@ -1,5 +1,5 @@
 {
-  "app_title": "Aplikacja Kierowcy",
+  "app_title": "Coltivo Driver",
   "app_subtitle": "Zarządzanie Odbiorem Pojemników",
   "company": "Firma",
   "change": "Zmień",
@@ -98,5 +98,12 @@
   "https_required": "Adres URL serwera musi używać HTTPS",
   "untrusted_server": "Adres URL serwera nie jest zaufanym serwerem Coltivo",
   "location_permission_title": "Uprawnienie do lokalizacji",
-  "location_permission": "Dostęp do lokalizacji jest potrzebny, aby zarejestrować miejsce każdego odbioru."
+  "location_permission": "Dostęp do lokalizacji jest potrzebny, aby zarejestrować miejsce każdego odbioru.",
+  "sync_success": "Zsynchronizowano zapisy offline: {{count}}",
+  "leave_route_title": "Opuścić trasę?",
+  "leave_route_msg": "Twój postęp jest zapisany na urządzeniu. Możesz kontynuować później.",
+  "leave": "Opuść",
+  "show_password": "Pokaż",
+  "hide_password": "Ukryj",
+  "progress_restored": "Wznowiono od pojemnika {{current}} z {{total}}"
 }

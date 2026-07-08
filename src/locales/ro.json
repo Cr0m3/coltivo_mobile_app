@@ -1,5 +1,5 @@
 {
-  "app_title": "Aplicație Șofer",
+  "app_title": "Coltivo Driver",
   "app_subtitle": "Gestionare Colectare Containere",
   "company": "Companie",
   "change": "Schimbă",
@@ -96,5 +96,12 @@
   "https_required": "URL-ul serverului trebuie să folosească HTTPS",
   "untrusted_server": "URL-ul serverului nu este un server Coltivo de încredere",
   "location_permission_title": "Permisiune locație",
-  "location_permission": "Accesul la locație este necesar pentru a înregistra unde a avut loc fiecare colectare."
+  "location_permission": "Accesul la locație este necesar pentru a înregistra unde a avut loc fiecare colectare.",
+  "sync_success": "Colectări offline sincronizate: {{count}}",
+  "leave_route_title": "Părăsești ruta?",
+  "leave_route_msg": "Progresul este salvat pe dispozitiv. Poți continua mai târziu.",
+  "leave": "Părăsește",
+  "show_password": "Afișează",
+  "hide_password": "Ascunde",
+  "progress_restored": "Reluat de la pubela {{current}} din {{total}}"
 }

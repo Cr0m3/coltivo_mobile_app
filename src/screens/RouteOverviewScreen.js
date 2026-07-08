@@ -11,6 +11,8 @@ import {
 import {WebView} from 'react-native-webview';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useTheme, type, radii, touchTarget} from '../theme';
 
 function escapeHTML(str) {
   return String(str)
@@ -60,7 +62,7 @@ function isValidCoord(lat, lng) {
   );
 }
 
-function buildLeafletHTML(markers) {
+function buildLeafletHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
   }
@@ -70,17 +72,12 @@ function buildLeafletHTML(markers) {
     return '';
   }
 
-  const lats = safe.map(m => m.lat);
-  const lngs = safe.map(m => m.lng);
-  const centerLat = (Math.min(...lats) + Math.max(...lats)) / 2;
-  const centerLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
-
   const markersJS = safe
     .map(
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? '#2563eb' : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -115,7 +112,7 @@ function buildLeafletHTML(markers) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '#2563eb', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));
@@ -126,6 +123,9 @@ function buildLeafletHTML(markers) {
 
 export default function RouteOverviewScreen({route: navRoute, navigation}) {
   const {t} = useTranslation();
+  const insets = useSafeAreaInsets();
+  const {colors} = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const {route} = navRoute.params;
   const bins = route.bins ?? [];
   const date = route.date ? new Date(route.date).toLocaleDateString() : t('no_date');
@@ -163,7 +163,10 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
       .filter(Boolean);
   }, [bins, t]);
 
-  const leafletHTML = useMemo(() => buildLeafletHTML(markers), [markers]);
+  const leafletHTML = useMemo(
+    () => buildLeafletHTML(markers, colors.primary),
+    [markers, colors.primary],
+  );
 
   return (
     <View style={styles.container}>
@@ -233,10 +236,10 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
                             width: `${bin.fillLevel}%`,
                             backgroundColor:
                               bin.fillLevel > 80
-                                ? '#e74c3c'
+                                ? colors.danger
                                 : bin.fillLevel > 50
                                 ? '#f39c12'
-                                : '#2ecc71',
+                                : colors.success,
                           },
                         ]}
                       />
@@ -249,6 +252,8 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
               {hasCoords && (
                 <TouchableOpacity
                   style={styles.navBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tap_navigate')}
                   onPress={() => openNavigation(bin)}>
                   <Text style={styles.navBtnText}>↗</Text>
                 </TouchableOpacity>
@@ -258,7 +263,7 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
         })}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, {paddingBottom: 16 + insets.bottom}]}>
         <TouchableOpacity
           testID="route-start"
           style={styles.startButton}
@@ -270,106 +275,109 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#f0f2f5'},
-  headerCard: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  routeName: {fontSize: 18, fontWeight: '800', color: '#1a1a2e', marginBottom: 4},
-  metaRow: {flexDirection: 'row', alignItems: 'center', gap: 6},
-  metaText: {fontSize: 13, color: '#666'},
-  metaDot: {fontSize: 13, color: '#bbb'},
-  routeNotes: {fontSize: 13, color: '#888', fontStyle: 'italic', marginTop: 6},
-  map: {
-    height: 240,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  mapOffline: {
-    height: 240,
-    backgroundColor: '#f0f2f5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  mapOfflineText: {fontSize: 14, color: '#999'},
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#888',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  list: {paddingHorizontal: 16, paddingBottom: 24, gap: 10},
-  emptyText: {color: '#999', textAlign: 'center', marginTop: 40},
-  stopCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  stopIndex: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#2563eb',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  stopIndexText: {color: '#fff', fontWeight: '800', fontSize: 14},
-  stopInfo: {flex: 1},
-  stopAddress: {fontSize: 14, fontWeight: '600', color: '#1a1a2e', marginBottom: 2},
-  stopQR: {
-    fontSize: 12,
-    color: '#888',
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    marginBottom: 4,
-  },
-  fillRow: {flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2},
-  fillBg: {
-    flex: 1,
-    height: 6,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  fillFg: {height: '100%', borderRadius: 3},
-  fillLabel: {fontSize: 11, color: '#666', width: 30},
-  navBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#2563eb',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 10,
-  },
-  navBtnText: {color: '#fff', fontSize: 16, fontWeight: '700'},
-  footer: {
-    padding: 16,
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#eee',
-  },
-  startButton: {
-    backgroundColor: '#2563eb',
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  startButtonText: {color: '#fff', fontWeight: '800', fontSize: 16},
-});
+const createStyles = colors =>
+  StyleSheet.create({
+    container: {flex: 1, backgroundColor: colors.background},
+    headerCard: {
+      backgroundColor: colors.surface,
+      padding: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    routeName: {fontSize: type.h2, fontWeight: '800', color: colors.text, marginBottom: 4},
+    metaRow: {flexDirection: 'row', alignItems: 'center', gap: 6},
+    metaText: {fontSize: type.meta, color: colors.textSecondary},
+    metaDot: {fontSize: type.meta, color: colors.textMuted},
+    routeNotes: {fontSize: type.meta, color: colors.textMuted, fontStyle: 'italic', marginTop: 6},
+    map: {
+      height: 240,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    mapOffline: {
+      height: 240,
+      backgroundColor: colors.background,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    mapOfflineText: {fontSize: type.meta, color: colors.textMuted},
+    sectionTitle: {
+      fontSize: type.small,
+      fontWeight: '700',
+      color: colors.textMuted,
+      letterSpacing: 0.8,
+      textTransform: 'uppercase',
+      paddingHorizontal: 16,
+      paddingTop: 16,
+      paddingBottom: 8,
+    },
+    list: {paddingHorizontal: 16, paddingBottom: 24, gap: 10},
+    emptyText: {color: colors.textMuted, textAlign: 'center', marginTop: 40},
+    stopCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: 14,
+      flexDirection: 'row',
+      alignItems: 'center',
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 1},
+      shadowOpacity: 0.06,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    stopIndex: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.primary,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 12,
+    },
+    stopIndexText: {color: colors.onPrimary, fontWeight: '800', fontSize: type.label},
+    stopInfo: {flex: 1},
+    stopAddress: {fontSize: type.label, fontWeight: '600', color: colors.text, marginBottom: 2},
+    stopQR: {
+      fontSize: type.small,
+      color: colors.textMuted,
+      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+      marginBottom: 4,
+    },
+    fillRow: {flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2},
+    fillBg: {
+      flex: 1,
+      height: 6,
+      backgroundColor: colors.border,
+      borderRadius: 3,
+      overflow: 'hidden',
+    },
+    fillFg: {height: '100%', borderRadius: 3},
+    fillLabel: {fontSize: type.small, color: colors.textSecondary, width: 34},
+    navBtn: {
+      width: touchTarget,
+      height: touchTarget,
+      borderRadius: touchTarget / 2,
+      backgroundColor: colors.primary,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginLeft: 10,
+    },
+    navBtnText: {color: colors.onPrimary, fontSize: 18, fontWeight: '700'},
+    footer: {
+      padding: 16,
+      backgroundColor: colors.surface,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    startButton: {
+      backgroundColor: colors.primary,
+      borderRadius: radii.lg,
+      paddingVertical: 16,
+      minHeight: touchTarget + 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    startButtonText: {color: colors.onPrimary, fontWeight: '800', fontSize: type.body},
+  });

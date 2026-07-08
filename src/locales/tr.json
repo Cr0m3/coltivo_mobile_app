@@ -1,5 +1,5 @@
 {
-  "app_title": "Sürücü Uygulaması",
+  "app_title": "Coltivo Driver",
   "app_subtitle": "Konteyner Toplama Yönetimi",
   "company": "Şirket",
   "change": "Değiştir",
@@ -96,5 +96,12 @@
   "https_required": "Sunucu adresi HTTPS kullanmalıdır",
   "untrusted_server": "Sunucu adresi güvenilir bir Coltivo sunucusu değil",
   "location_permission_title": "Konum izni",
-  "location_permission": "Her toplamanın nerede yapıldığını kaydetmek için konum erişimi gereklidir."
+  "location_permission": "Her toplamanın nerede yapıldığını kaydetmek için konum erişimi gereklidir.",
+  "sync_success": "Çevrimdışı kayıtlar senkronize edildi: {{count}}",
+  "leave_route_title": "Rotadan çıkılsın mı?",
+  "leave_route_msg": "İlerlemeniz cihaza kaydedildi. Daha sonra devam edebilirsiniz.",
+  "leave": "Çık",
+  "show_password": "Göster",
+  "hide_password": "Gizle",
+  "progress_restored": "{{total}} konteynerin {{current}}. konteynerinden devam edildi"
 }

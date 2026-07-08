@@ -1,5 +1,5 @@
 {
-  "app_title": "Driver App",
+  "app_title": "Coltivo Driver",
   "app_subtitle": "Bin Collection Management",
   "company": "Company",
   "change": "Change",
@@ -96,5 +96,12 @@
   "https_required": "Server URL must use HTTPS",
   "untrusted_server": "Server URL is not a trusted Coltivo server",
   "location_permission_title": "Location permission",
-  "location_permission": "Location access is needed to record where each collection took place."
+  "location_permission": "Location access is needed to record where each collection took place.",
+  "sync_success": "Offline collections synced: {{count}}",
+  "leave_route_title": "Leave route?",
+  "leave_route_msg": "Your progress is saved on this device. You can continue later.",
+  "leave": "Leave",
+  "show_password": "Show",
+  "hide_password": "Hide",
+  "progress_restored": "Resumed at bin {{current}} of {{total}}"
 }

@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, useMemo} from 'react';
 import {
   View,
   Text,
@@ -13,10 +13,12 @@ import {WebView} from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
 import {getSecureItem, removeSecureItem} from '../services/secureStorage';
+import {useTheme, type, radii, touchTarget} from '../theme';
 
 function isValidCoord(lat, lng) {
   return (
@@ -31,7 +33,7 @@ function isValidCoord(lat, lng) {
   );
 }
 
-function buildMiniMapHTML(markers) {
+function buildMiniMapHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
   }
@@ -45,7 +47,7 @@ function buildMiniMapHTML(markers) {
       (m, i) => `
       L.circleMarker([${Number(m.lat)}, ${Number(m.lng)}], {
         radius: ${i === 0 ? 7 : 5},
-        fillColor: '${i === 0 ? '#2563eb' : '#e74c3c'}',
+        fillColor: '${i === 0 ? primaryColor : '#e74c3c'}',
         color: '#fff',
         weight: 2,
         fillOpacity: 1,
@@ -66,7 +68,7 @@ function buildMiniMapHTML(markers) {
     var map=L.map('map',{zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
     ${markersJS}
-    L.polyline([${polylinePoints}],{color:'#2563eb',weight:2,opacity:0.8}).addTo(map);
+    L.polyline([${polylinePoints}],{color:'${primaryColor}',weight:2,opacity:0.8}).addTo(map);
     map.fitBounds([${boundsPoints}],{padding:[14,14]});
     map.on('dragstart',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragStart');});
     map.on('dragend',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragEnd');});
@@ -90,6 +92,9 @@ function getMiniMapMarkers(route) {
 
 export default function RouteListScreen({navigation}) {
   const {t} = useTranslation();
+  const insets = useSafeAreaInsets();
+  const {colors} = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [routes, setRoutes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -194,7 +199,10 @@ export default function RouteListScreen({navigation}) {
       ? new Date(item.date).toLocaleDateString()
       : t('no_date');
     const miniMarkers = getMiniMapMarkers(item);
-    const miniMapHTML = isOnline && miniMarkers.length > 0 ? buildMiniMapHTML(miniMarkers) : '';
+    const miniMapHTML =
+      isOnline && miniMarkers.length > 0
+        ? buildMiniMapHTML(miniMarkers, colors.primary)
+        : '';
 
     return (
       <View style={styles.card}>
@@ -236,27 +244,43 @@ export default function RouteListScreen({navigation}) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {paddingTop: insets.top}]}>
       {!isOnline && <OfflineBanner queueCount={queueCount} />}
 
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{t('my_routes')}</Text>
-        <TouchableOpacity onPress={handleLogout}>
+        <TouchableOpacity
+          onPress={handleLogout}
+          hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
+          accessibilityRole="button"
+          accessibilityLabel={t('logout')}>
           <Text style={styles.logoutText}>{t('logout')}</Text>
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <ActivityIndicator style={styles.loader} size="large" color="#2563eb" />
+        <ActivityIndicator style={styles.loader} size="large" color={colors.primary} />
       ) : (
         <FlatList
           data={routes}
           keyExtractor={item => item._id}
           renderItem={renderRoute}
           scrollEnabled={scrollEnabled}
-          contentContainerStyle={routes.length === 0 ? styles.emptyContainer : styles.list}
+          // Each card can host a Leaflet WebView — keep the render window
+          // small so low-end devices don't hold too many alive at once.
+          initialNumToRender={4}
+          windowSize={7}
+          contentContainerStyle={[
+            routes.length === 0 ? styles.emptyContainer : styles.list,
+            {paddingBottom: insets.bottom + 16},
+          ]}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+            />
           }
           ListEmptyComponent={
             <View style={styles.empty}>
@@ -272,69 +296,72 @@ export default function RouteListScreen({navigation}) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#f0f2f5'},
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  headerTitle: {fontSize: 20, fontWeight: '700', color: '#1a1a2e'},
-  logoutText: {fontSize: 14, color: '#c0392b', fontWeight: '600'},
-  loader: {marginTop: 40},
-  list: {padding: 16, gap: 12},
-  emptyContainer: {flexGrow: 1, justifyContent: 'center', padding: 16},
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  routeName: {fontSize: 16, fontWeight: '700', color: '#1a1a2e', flex: 1},
-  statusBadge: {
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginLeft: 8,
-  },
-  status_planned: {backgroundColor: '#dbeafe'},
-  status_in_progress: {backgroundColor: '#fef9c3'},
-  status_completed: {backgroundColor: '#dcfce7'},
-  statusText: {fontSize: 11, fontWeight: '600', color: '#374151'},
-  cardMeta: {fontSize: 13, color: '#666', marginBottom: 4},
-  cardNotes: {fontSize: 13, color: '#888', fontStyle: 'italic', marginBottom: 8},
-  miniMapContainer: {
-    height: 150,
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginTop: 10,
-    marginBottom: 4,
-  },
-  miniMap: {flex: 1},
-  startButton: {
-    marginTop: 12,
-    backgroundColor: '#2563eb',
-    borderRadius: 8,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  startButtonText: {color: '#fff', fontWeight: '700', fontSize: 14},
-  empty: {alignItems: 'center'},
-  emptyTitle: {fontSize: 18, fontWeight: '700', color: '#1a1a2e', marginBottom: 8},
-  emptySubtitle: {fontSize: 14, color: '#666', textAlign: 'center'},
-});
+const createStyles = colors =>
+  StyleSheet.create({
+    container: {flex: 1, backgroundColor: colors.background},
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    headerTitle: {fontSize: type.h1, fontWeight: '700', color: colors.text},
+    logoutText: {fontSize: type.label, color: colors.danger, fontWeight: '600'},
+    loader: {marginTop: 40},
+    list: {padding: 16, gap: 12},
+    emptyContainer: {flexGrow: 1, justifyContent: 'center', padding: 16},
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: 16,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 1},
+      shadowOpacity: 0.06,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 6,
+    },
+    routeName: {fontSize: type.body, fontWeight: '700', color: colors.text, flex: 1},
+    statusBadge: {
+      borderRadius: radii.sm,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      marginLeft: 8,
+    },
+    status_planned: {backgroundColor: colors.infoTint},
+    status_in_progress: {backgroundColor: colors.warningTint},
+    status_completed: {backgroundColor: colors.successTint},
+    statusText: {fontSize: type.small, fontWeight: '600', color: colors.textSecondary},
+    cardMeta: {fontSize: type.meta, color: colors.textSecondary, marginBottom: 4},
+    cardNotes: {fontSize: type.meta, color: colors.textMuted, fontStyle: 'italic', marginBottom: 8},
+    miniMapContainer: {
+      height: 150,
+      borderRadius: radii.sm,
+      overflow: 'hidden',
+      marginTop: 10,
+      marginBottom: 4,
+    },
+    miniMap: {flex: 1},
+    startButton: {
+      marginTop: 12,
+      backgroundColor: colors.primary,
+      borderRadius: radii.md,
+      paddingVertical: 13,
+      minHeight: touchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    startButtonText: {color: colors.onPrimary, fontWeight: '700', fontSize: type.label},
+    empty: {alignItems: 'center'},
+    emptyTitle: {fontSize: type.h2, fontWeight: '700', color: colors.text, marginBottom: 8},
+    emptySubtitle: {fontSize: type.meta, color: colors.textSecondary, textAlign: 'center'},
+  });

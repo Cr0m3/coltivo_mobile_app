@@ -1,5 +1,5 @@
 {
-  "app_title": "Fahrer-App",
+  "app_title": "Coltivo Driver",
   "app_subtitle": "Containerabholung-Verwaltung",
   "company": "Unternehmen",
   "change": "Ändern",
@@ -96,5 +96,12 @@
   "https_required": "Server-URL muss HTTPS verwenden",
   "untrusted_server": "Server-URL ist kein vertrauenswürdiger Coltivo-Server",
   "location_permission_title": "Standortberechtigung",
-  "location_permission": "Standortzugriff wird benötigt, um zu erfassen, wo jede Sammlung stattgefunden hat."
+  "location_permission": "Standortzugriff wird benötigt, um zu erfassen, wo jede Sammlung stattgefunden hat.",
+  "sync_success": "Offline-Erfassungen synchronisiert: {{count}}",
+  "leave_route_title": "Route verlassen?",
+  "leave_route_msg": "Dein Fortschritt ist auf dem Gerät gespeichert. Du kannst später weitermachen.",
+  "leave": "Verlassen",
+  "show_password": "Anzeigen",
+  "hide_password": "Verbergen",
+  "progress_restored": "Fortgesetzt bei Behälter {{current}} von {{total}}"
 }
