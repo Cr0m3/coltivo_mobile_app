@@ -1,5 +1,5 @@
 {
-  "app_title": "Sofőr Alkalmazás",
+  "app_title": "Coltivo Driver",
   "app_subtitle": "Tároló Gyűjtés Kezelés",
   "company": "Vállalat",
   "change": "Módosítás",
@@ -96,5 +96,12 @@
   "https_required": "A szerver URL-nek HTTPS-t kell használnia",
   "untrusted_server": "A szerver URL nem megbízható Coltivo-szerver",
   "location_permission_title": "Helyhozzáférés",
-  "location_permission": "A helyhozzáférés szükséges annak rögzítéséhez, hol történt az egyes gyűjtések."
+  "location_permission": "A helyhozzáférés szükséges annak rögzítéséhez, hol történt az egyes gyűjtések.",
+  "sync_success": "Offline rögzítések szinkronizálva: {{count}}",
+  "leave_route_title": "Elhagyod az útvonalat?",
+  "leave_route_msg": "A haladásod mentve van az eszközön. Később folytathatod.",
+  "leave": "Kilépés",
+  "show_password": "Mutat",
+  "hide_password": "Elrejt",
+  "progress_restored": "Folytatás a(z) {{current}}/{{total}} kukánál"
 }

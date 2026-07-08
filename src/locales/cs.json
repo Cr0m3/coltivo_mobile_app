@@ -1,5 +1,5 @@
 {
-  "app_title": "Aplikace pro řidiče",
+  "app_title": "Coltivo Driver",
   "app_subtitle": "Správa svozu odpadu",
   "company": "Společnost",
   "change": "Změnit",
@@ -96,5 +96,12 @@
   "https_required": "Adresa serveru musí používat HTTPS",
   "untrusted_server": "Adresa serveru není důvěryhodný server Coltivo",
   "location_permission_title": "Oprávnění k poloze",
-  "location_permission": "Přístup k poloze je potřebný pro zaznamenání místa každého svozu."
+  "location_permission": "Přístup k poloze je potřebný pro zaznamenání místa každého svozu.",
+  "sync_success": "Offline záznamy synchronizovány: {{count}}",
+  "leave_route_title": "Opustit trasu?",
+  "leave_route_msg": "Váš postup je uložen v zařízení. Můžete pokračovat později.",
+  "leave": "Opustit",
+  "show_password": "Zobrazit",
+  "hide_password": "Skrýt",
+  "progress_restored": "Pokračování od nádoby {{current}} z {{total}}"
 }

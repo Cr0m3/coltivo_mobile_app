@@ -44,9 +44,10 @@ The bot reads each bin's expected QR code off the screen and enters it through
 the manual path with the reason `E2E automated run`, so the seed route's bin
 codes do not need to be configured.
 
-> The flow dismisses native/i18n dialog buttons by their rendered text
-> ("OK" after each bin submit, "Done" at route completion), so it assumes an
-> **English device locale** on the emulator.
+> Per-bin submission feedback is a non-blocking toast (nothing to dismiss);
+> the flow waits for the next bin card between submits. The route-completion
+> dialog is still native and dismissed by its rendered text ("Done"), so the
+> flow assumes an **English device locale** on the emulator.
 
 ## Scope
 
