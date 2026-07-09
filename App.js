@@ -6,7 +6,7 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import i18next from './src/i18n';
-import {getSecureItem} from './src/services/secureStorage';
+import {getSecureItem, removeSecureItem} from './src/services/secureStorage';
 import {notify} from './src/services/notify';
 import {useTheme} from './src/theme';
 
@@ -17,6 +17,19 @@ import ActiveRouteScreen from './src/screens/ActiveRouteScreen';
 import {syncOfflineQueue} from './src/services/sync';
 
 const Stack = createNativeStackNavigator();
+
+// Returns true if the JWT has an exp claim that is already past (with 60s skew).
+// Does not verify the signature — that is the server's job. This only prevents
+// showing the authenticated screen when the token is obviously stale.
+function isTokenExpired(token) {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(b64));
+    return typeof payload.exp === 'number' && payload.exp < Math.floor(Date.now() / 1000) - 60;
+  } catch {
+    return false;
+  }
+}
 
 function Splash({colors}) {
   return (
@@ -42,7 +55,12 @@ export default function App() {
       if (lang) {
         i18next.changeLanguage(lang);
       }
-      setInitialRoute(token ? 'RouteList' : 'Login');
+      const validToken = token && !isTokenExpired(token);
+      if (!validToken && token) {
+        await removeSecureItem('auth_token');
+        await removeSecureItem('auth_user');
+      }
+      setInitialRoute(validToken ? 'RouteList' : 'Login');
     });
   }, []);
 

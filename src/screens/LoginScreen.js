@@ -70,7 +70,8 @@ export default function LoginScreen({navigation}) {
         if (!raw) return;
         try {
           const cfg = JSON.parse(raw);
-          if (cfg.type !== 'coltivo_config' || !cfg.companyName || !cfg.serverUrl) return;
+          const trimmedName = typeof cfg.companyName === 'string' ? cfg.companyName.trim() : '';
+          if (cfg.type !== 'coltivo_config' || !trimmedName || trimmedName.length > 100 || !cfg.serverUrl) return;
 
           // Validate server URL: must be a valid HTTPS URL
           const trimmedUrl = cfg.serverUrl.trim();
@@ -91,13 +92,13 @@ export default function LoginScreen({navigation}) {
           }
 
           setConfigScanned(true);
-          await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
+          await AsyncStorage.setItem('saved_company_name', trimmedName);
           await AsyncStorage.setItem('server_url', trimmedUrl);
-          setCompanyName(cfg.companyName.trim());
+          setCompanyName(trimmedName);
           setCompanyLocked(true);
           setConfigScanVisible(false);
           setConfigScanned(false);
-          Alert.alert(t('config_applied'), cfg.companyName.trim());
+          Alert.alert(t('config_applied'), trimmedName);
         } catch (_) {
           // not a config QR — ignore and keep scanning
         }

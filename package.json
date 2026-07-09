@@ -7,7 +7,8 @@
     "ios": "react-native run-ios",
     "start": "react-native start",
     "test": "jest",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "audit": "npm audit --audit-level=moderate"
   },
   "dependencies": {
     "@mgcrea/vision-camera-barcode-scanner": "^0.12.3",
