@@ -19,3 +19,8 @@ const appConfig = {
 };
 
 export default appConfig;
+
+// Shared hostname allowlist used by both the QR scanner and the API interceptor.
+export function isAllowedServerHostname(hostname) {
+  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
+}

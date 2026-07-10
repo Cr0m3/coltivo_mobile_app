@@ -22,16 +22,10 @@ import {
 } from 'react-native-vision-camera';
 import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import api from '../services/api';
-import appConfig from '../config/appConfig';
+import appConfig, {isAllowedServerHostname} from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 import {setSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
-
-// Allowed server hostnames for QR-based server configuration.
-// Accepts the primary app domain or any *.coltivo.de subdomain.
-function isAllowedServerHostname(hostname) {
-  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
-}
 
 function companyNameToSlug(name) {
   return name
@@ -71,6 +65,7 @@ export default function LoginScreen({navigation}) {
         try {
           const cfg = JSON.parse(raw);
           if (cfg.type !== 'coltivo_config' || !cfg.companyName || !cfg.serverUrl) return;
+          if (typeof cfg.companyName !== 'string' || cfg.companyName.trim().length > 100) return;
 
           // Validate server URL: must be a valid HTTPS URL
           const trimmedUrl = cfg.serverUrl.trim();
