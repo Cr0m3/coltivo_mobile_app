@@ -140,10 +140,9 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
           setScanning(false);
           notify(t('bin_scanned_ok'));
         } else {
-          Alert.alert(
-            t('wrong_qr'),
-            t('wrong_qr_msg', {scanned: code, expected}),
-          );
+          // Do not reveal the expected code — showing it would let a driver
+          // record a collection without physically visiting the bin.
+          Alert.alert(t('wrong_qr'), t('wrong_qr_msg', {scanned: code}));
         }
       },
       [scanning, currentBin, t],

@@ -33,46 +33,64 @@ function isValidCoord(lat, lng) {
   );
 }
 
-function buildMiniMapHTML(markers, primaryColor) {
+// Renders a static SVG route preview — no external scripts, no CDN dependency.
+// primaryColor is validated to a CSS hex literal before interpolation.
+function buildMiniMapSVG(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
   }
-  // Sanitize: only use markers with valid numeric coordinates
   const safe = markers.filter(m => isValidCoord(m.lat, m.lng));
   if (safe.length === 0) {
     return '';
   }
-  const markersJS = safe
-    .map(
-      (m, i) => `
-      L.circleMarker([${Number(m.lat)}, ${Number(m.lng)}], {
-        radius: ${i === 0 ? 7 : 5},
-        fillColor: '${i === 0 ? primaryColor : '#e74c3c'}',
-        color: '#fff',
-        weight: 2,
-        fillOpacity: 1,
-      }).addTo(map);`,
+
+  // Guard against CSS injection: accept only #rrggbb / #rrggbbaa hex literals.
+  const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(primaryColor) ? primaryColor : '#1e7e34';
+
+  const W = 400, H = 200, PAD = 20;
+
+  let minLat = safe[0].lat, maxLat = safe[0].lat;
+  let minLng = safe[0].lng, maxLng = safe[0].lng;
+  for (const {lat, lng} of safe) {
+    if (lat < minLat) { minLat = lat; }
+    if (lat > maxLat) { maxLat = lat; }
+    if (lng < minLng) { minLng = lng; }
+    if (lng > maxLng) { maxLng = lng; }
+  }
+
+  // Minimum span prevents division by zero for single-bin routes.
+  const rangeLng = maxLng - minLng || 0.001;
+  const rangeLat = maxLat - minLat || 0.001;
+  const usableW = W - PAD * 2;
+  const usableH = H - PAD * 2;
+  const scale = Math.min(usableW / rangeLng, usableH / rangeLat);
+  const projW = rangeLng * scale;
+  const projH = rangeLat * scale;
+  const offX = PAD + (usableW - projW) / 2;
+  const offY = PAD + (usableH - projH) / 2;
+
+  const toSVG = (lat, lng) => ({
+    x: (offX + (lng - minLng) * scale).toFixed(2),
+    y: (offY + (maxLat - lat) * scale).toFixed(2),
+  });
+
+  const pts = safe.map(({lat, lng}) => toSVG(lat, lng));
+  const polylinePts = pts.map(p => `${p.x},${p.y}`).join(' ');
+  const circles = pts
+    .map((p, i) =>
+      `<circle cx="${p.x}" cy="${p.y}" r="${i === 0 ? 8 : 5}" fill="${i === 0 ? safeColor : '#e74c3c'}" stroke="#fff" stroke-width="2"/>`,
     )
     .join('');
-  const polylinePoints = safe.map(m => `[${Number(m.lat)},${Number(m.lng)}]`).join(',');
-  const boundsPoints = safe.map(m => `[${Number(m.lat)},${Number(m.lng)}]`).join(',');
+
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
+  <style>*{margin:0;padding:0}html,body,svg{width:100%;height:100%;display:block;background:#eef1ee}</style>
 </head><body>
-  <div id="map"></div>
-  <script>
-    var map=L.map('map',{zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false});
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-    ${markersJS}
-    L.polyline([${polylinePoints}],{color:'${primaryColor}',weight:2,opacity:0.8}).addTo(map);
-    map.fitBounds([${boundsPoints}],{padding:[14,14]});
-    map.on('dragstart',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragStart');});
-    map.on('dragend',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragEnd');});
-  </script>
+  <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <polyline points="${polylinePts}" fill="none" stroke="${safeColor}" stroke-width="2.5" stroke-opacity="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+    ${circles}
+  </svg>
 </body></html>`;
 }
 
@@ -101,7 +119,8 @@ export default function RouteListScreen({navigation}) {
   const [isOnline, setIsOnline] = useState(true);
   const [queueCount, setQueueCount] = useState(0);
   const [user, setUser] = useState(null);
-  const [scrollEnabled, setScrollEnabled] = useState(true);
+  // scrollEnabled was only needed to freeze the FlatList while dragging the
+  // Leaflet mini-map. The static SVG map is non-interactive, so it's gone.
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -200,8 +219,8 @@ export default function RouteListScreen({navigation}) {
       : t('no_date');
     const miniMarkers = getMiniMapMarkers(item);
     const miniMapHTML =
-      isOnline && miniMarkers.length > 0
-        ? buildMiniMapHTML(miniMarkers, colors.primary)
+      miniMarkers.length > 0
+        ? buildMiniMapSVG(miniMarkers, colors.primary)
         : '';
 
     return (
@@ -220,16 +239,10 @@ export default function RouteListScreen({navigation}) {
           <View style={styles.miniMapContainer}>
             <WebView
               style={styles.miniMap}
-              source={{html: miniMapHTML, baseUrl: 'https://unpkg.com'}}
-              originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+              source={{html: miniMapHTML}}
+              originWhitelist={[]}
               scrollEnabled={false}
-              javaScriptEnabled
-              domStorageEnabled
-              mixedContentMode="never"
-              onMessage={e => {
-                if (e.nativeEvent.data === 'dragStart') setScrollEnabled(false);
-                if (e.nativeEvent.data === 'dragEnd') setScrollEnabled(true);
-              }}
+              javaScriptEnabled={false}
             />
           </View>
         ) : null}
@@ -265,8 +278,7 @@ export default function RouteListScreen({navigation}) {
           data={routes}
           keyExtractor={item => item._id}
           renderItem={renderRoute}
-          scrollEnabled={scrollEnabled}
-          // Each card can host a Leaflet WebView — keep the render window
+          // Each card can host a SVG WebView — keep the render window
           // small so low-end devices don't hold too many alive at once.
           initialNumToRender={4}
           windowSize={7}
