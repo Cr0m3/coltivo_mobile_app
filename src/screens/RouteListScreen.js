@@ -16,7 +16,7 @@ import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
-import {getQueue} from '../services/offline';
+import {getQueue, clearQueue} from '../services/offline';
 import {getSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
@@ -33,7 +33,12 @@ function isValidCoord(lat, lng) {
   );
 }
 
+function safeCSSColor(color) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : '#1e7e34';
+}
+
 function buildMiniMapHTML(markers, primaryColor) {
+  primaryColor = safeCSSColor(primaryColor);
   if (markers.length === 0) {
     return '';
   }
@@ -185,6 +190,7 @@ export default function RouteListScreen({navigation}) {
         style: 'destructive',
         onPress: async () => {
           await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          await clearQueue();
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
           navigation.replace('Login');
