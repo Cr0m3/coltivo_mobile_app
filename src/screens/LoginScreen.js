@@ -241,7 +241,7 @@ export default function LoginScreen({navigation}) {
                 onPress={() => {
                   setCompanyLocked(false);
                   setCompanyName('');
-                  AsyncStorage.removeItem('saved_company_name');
+                  AsyncStorage.multiRemove(['saved_company_name', 'server_url']);
                 }}>
                 <Text style={styles.changeLink}>{t('change')}</Text>
               </TouchableOpacity>
