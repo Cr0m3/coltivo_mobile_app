@@ -33,6 +33,15 @@ function isValidCoord(lat, lng) {
   );
 }
 
+// Validate that a value is a safe CSS hex color before embedding it in
+// HTML/JavaScript template strings. Rejects anything that could break out
+// of a JS string literal or CSS property value.
+function sanitizeCssColor(color) {
+  return typeof color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(color)
+    ? color
+    : '#1e7e34';
+}
+
 function buildMiniMapHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
@@ -42,12 +51,13 @@ function buildMiniMapHTML(markers, primaryColor) {
   if (safe.length === 0) {
     return '';
   }
+  const safeColor = sanitizeCssColor(primaryColor);
   const markersJS = safe
     .map(
       (m, i) => `
       L.circleMarker([${Number(m.lat)}, ${Number(m.lng)}], {
         radius: ${i === 0 ? 7 : 5},
-        fillColor: '${i === 0 ? primaryColor : '#e74c3c'}',
+        fillColor: '${i === 0 ? safeColor : '#e74c3c'}',
         color: '#fff',
         weight: 2,
         fillOpacity: 1,
@@ -68,7 +78,7 @@ function buildMiniMapHTML(markers, primaryColor) {
     var map=L.map('map',{zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
     ${markersJS}
-    L.polyline([${polylinePoints}],{color:'${primaryColor}',weight:2,opacity:0.8}).addTo(map);
+    L.polyline([${polylinePoints}],{color:'${safeColor}',weight:2,opacity:0.8}).addTo(map);
     map.fitBounds([${boundsPoints}],{padding:[14,14]});
     map.on('dragstart',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragStart');});
     map.on('dragend',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragEnd');});
@@ -224,7 +234,7 @@ export default function RouteListScreen({navigation}) {
               originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
               scrollEnabled={false}
               javaScriptEnabled
-              domStorageEnabled
+              domStorageEnabled={false}
               mixedContentMode="never"
               onMessage={e => {
                 if (e.nativeEvent.data === 'dragStart') setScrollEnabled(false);
