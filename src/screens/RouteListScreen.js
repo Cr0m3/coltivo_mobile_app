@@ -33,10 +33,14 @@ function isValidCoord(lat, lng) {
   );
 }
 
+const SAFE_CSS_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+const FALLBACK_COLOR = '#1e7e34';
+
 function buildMiniMapHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
   }
+  const safeColor = SAFE_CSS_COLOR_RE.test(primaryColor) ? primaryColor : FALLBACK_COLOR;
   // Sanitize: only use markers with valid numeric coordinates
   const safe = markers.filter(m => isValidCoord(m.lat, m.lng));
   if (safe.length === 0) {
@@ -47,7 +51,7 @@ function buildMiniMapHTML(markers, primaryColor) {
       (m, i) => `
       L.circleMarker([${Number(m.lat)}, ${Number(m.lng)}], {
         radius: ${i === 0 ? 7 : 5},
-        fillColor: '${i === 0 ? primaryColor : '#e74c3c'}',
+        fillColor: '${i === 0 ? safeColor : '#e74c3c'}',
         color: '#fff',
         weight: 2,
         fillOpacity: 1,
@@ -68,7 +72,7 @@ function buildMiniMapHTML(markers, primaryColor) {
     var map=L.map('map',{zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
     ${markersJS}
-    L.polyline([${polylinePoints}],{color:'${primaryColor}',weight:2,opacity:0.8}).addTo(map);
+    L.polyline([${polylinePoints}],{color:'${safeColor}',weight:2,opacity:0.8}).addTo(map);
     map.fitBounds([${boundsPoints}],{padding:[14,14]});
     map.on('dragstart',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragStart');});
     map.on('dragend',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragEnd');});
