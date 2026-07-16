@@ -62,6 +62,11 @@ function isValidCoord(lat, lng) {
   );
 }
 
+// Allow only hex colors to prevent CSS injection if primaryColor ever comes from a remote source.
+function sanitizeCSSColor(color) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : '#1e7e34';
+}
+
 function buildLeafletHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
@@ -72,12 +77,13 @@ function buildLeafletHTML(markers, primaryColor) {
     return '';
   }
 
+  const safeColor = sanitizeCSSColor(primaryColor);
   const markersJS = safe
     .map(
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? safeColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -95,8 +101,10 @@ function buildLeafletHTML(markers, primaryColor) {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN2GqRU=" crossorigin=""></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body, #map { width: 100%; height: 100%; }
@@ -112,7 +120,7 @@ function buildLeafletHTML(markers, primaryColor) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${safeColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));
@@ -193,7 +201,7 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
           <WebView
             style={styles.map}
             source={{html: leafletHTML, baseUrl: 'https://unpkg.com'}}
-            originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+            originWhitelist={['https://unpkg.com', 'https://*.tile.openstreetmap.org']}
             scrollEnabled={false}
             javaScriptEnabled
             domStorageEnabled
