@@ -62,6 +62,15 @@ function isValidCoord(lat, lng) {
   );
 }
 
+// Allow only hex colors and plain CSS color names — prevents JS injection when
+// the value is embedded inside a JavaScript string literal in the Leaflet HTML.
+function safeCssColor(color, fallback) {
+  if (typeof color === 'string' && /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)$/.test(color)) {
+    return color;
+  }
+  return fallback;
+}
+
 function buildLeafletHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
@@ -72,12 +81,13 @@ function buildLeafletHTML(markers, primaryColor) {
     return '';
   }
 
+  const safeColor = safeCssColor(primaryColor, '#1e7e34');
   const markersJS = safe
     .map(
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? safeColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -112,7 +122,7 @@ function buildLeafletHTML(markers, primaryColor) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${safeColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));
