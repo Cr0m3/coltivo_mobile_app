@@ -1,7 +1,7 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
+import {isAllowedServerHostname} from '../utils/serverUrl';
 
 const api = axios.create({
   timeout: 15000,
@@ -9,12 +9,13 @@ const api = axios.create({
 
 // Inject baseURL and auth token on every request
 api.interceptors.request.use(async config => {
-  const serverUrl = await AsyncStorage.getItem('server_url');
+  const serverUrl = await getSecureItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Re-apply the hostname allowlist on every request — not just at QR-scan time —
+    // so that a tampered value in storage cannot redirect traffic to an arbitrary host.
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && isAllowedServerHostname(parsed.hostname)) {
         config.baseURL = serverUrl;
       }
     } catch {
