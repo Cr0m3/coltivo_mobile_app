@@ -140,10 +140,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
           setScanning(false);
           notify(t('bin_scanned_ok'));
         } else {
-          Alert.alert(
-            t('wrong_qr'),
-            t('wrong_qr_msg', {scanned: code, expected}),
-          );
+          Alert.alert(t('wrong_qr'), t('wrong_qr_msg'));
         }
       },
       [scanning, currentBin, t],
@@ -289,7 +286,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
       return;
     }
     if (manualCode.trim() !== expected) {
-      Alert.alert(t('wrong_code'), t('wrong_code_msg', {expected}));
+      Alert.alert(t('wrong_code'), t('wrong_code_msg'));
       return;
     }
     setQrScanned(true);

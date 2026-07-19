@@ -33,7 +33,12 @@ function isValidCoord(lat, lng) {
   );
 }
 
+function safeCssHex(color) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : '#1e7e34';
+}
+
 function buildMiniMapHTML(markers, primaryColor) {
+  primaryColor = safeCssHex(primaryColor);
   if (markers.length === 0) {
     return '';
   }
