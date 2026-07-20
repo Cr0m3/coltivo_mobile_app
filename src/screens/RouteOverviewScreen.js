@@ -81,9 +81,10 @@ function buildLeafletHTML(markers, primaryColor) {
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
-        var marker${i} = L.marker([${Number(m.lat)}, ${Number(m.lng)}], {icon: icon${i}})
-          .addTo(map)
-          .bindPopup(${JSON.stringify(escapeHTML(`${i + 1}. ${m.label}`))});
+        var marker${i} = L.marker([${Number(m.lat)}, ${Number(m.lng)}], {icon: icon${i}}).addTo(map);
+        var _el${i} = document.createElement('span');
+        _el${i}.textContent = ${JSON.stringify(`${i + 1}. ${m.label}`)};
+        marker${i}.bindPopup(_el${i});
       `,
     )
     .join('');
