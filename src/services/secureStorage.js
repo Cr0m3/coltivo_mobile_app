@@ -1,8 +1,9 @@
 import EncryptedStorage from 'react-native-encrypted-storage';
 
-// Wrapper for storing sensitive auth credentials in the OS keychain/keystore.
-// Non-sensitive data (routes cache, language, server URL) stays in AsyncStorage.
-export const SECURE_KEYS = ['auth_token', 'auth_user'];
+// Wrapper for storing sensitive data in the OS keychain/keystore.
+// server_url is included because a tampered URL pointing to a rogue *.coltivo.de
+// subdomain could be used to intercept credentials on a rooted device.
+export const SECURE_KEYS = ['auth_token', 'auth_user', 'server_url', 'cached_routes', 'offline_queue'];
 
 export async function setSecureItem(key, value) {
   await EncryptedStorage.setItem(key, value);
