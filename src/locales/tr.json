@@ -103,5 +103,6 @@
   "leave": "Çık",
   "show_password": "Göster",
   "hide_password": "Gizle",
-  "progress_restored": "{{total}} konteynerin {{current}}. konteynerinden devam edildi"
+  "progress_restored": "{{total}} konteynerin {{current}}. konteynerinden devam edildi",
+  "navigation_app_error": "Navigasyon uygulaması açılamadı."
 }

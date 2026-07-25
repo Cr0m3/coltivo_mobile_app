@@ -103,5 +103,6 @@
   "leave": "Kilépés",
   "show_password": "Mutat",
   "hide_password": "Elrejt",
-  "progress_restored": "Folytatás a(z) {{current}}/{{total}} kukánál"
+  "progress_restored": "Folytatás a(z) {{current}}/{{total}} kukánál",
+  "navigation_app_error": "A navigációs alkalmazás nem nyitható meg."
 }

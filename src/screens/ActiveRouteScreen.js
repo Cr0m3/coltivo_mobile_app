@@ -221,9 +221,9 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     });
     const fallback = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`;
 
-    Linking.canOpenURL(url).then(supported => {
-      Linking.openURL(supported ? url : fallback);
-    });
+    Linking.canOpenURL(url)
+      .then(supported => Linking.openURL(supported ? url : fallback))
+      .catch(() => Alert.alert(t('error'), t('navigation_app_error')));
   }
 
   async function handleSubmit() {

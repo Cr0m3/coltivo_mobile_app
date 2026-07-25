@@ -103,5 +103,6 @@
   "leave": "Opustit",
   "show_password": "Zobrazit",
   "hide_password": "Skrýt",
-  "progress_restored": "Pokračování od nádoby {{current}} z {{total}}"
+  "progress_restored": "Pokračování od nádoby {{current}} z {{total}}",
+  "navigation_app_error": "Navigační aplikaci se nepodařilo otevřít."
 }

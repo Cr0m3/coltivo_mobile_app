@@ -103,5 +103,6 @@
   "leave": "Părăsește",
   "show_password": "Afișează",
   "hide_password": "Ascunde",
-  "progress_restored": "Reluat de la pubela {{current}} din {{total}}"
+  "progress_restored": "Reluat de la pubela {{current}} din {{total}}",
+  "navigation_app_error": "Nu s-a putut deschide aplicația de navigație."
 }

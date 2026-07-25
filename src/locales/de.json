@@ -103,5 +103,6 @@
   "leave": "Verlassen",
   "show_password": "Anzeigen",
   "hide_password": "Verbergen",
-  "progress_restored": "Fortgesetzt bei Behälter {{current}} von {{total}}"
+  "progress_restored": "Fortgesetzt bei Behälter {{current}} von {{total}}",
+  "navigation_app_error": "Navigations-App konnte nicht geöffnet werden."
 }

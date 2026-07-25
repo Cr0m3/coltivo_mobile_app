@@ -105,5 +105,6 @@
   "leave": "Opuść",
   "show_password": "Pokaż",
   "hide_password": "Ukryj",
-  "progress_restored": "Wznowiono od pojemnika {{current}} z {{total}}"
+  "progress_restored": "Wznowiono od pojemnika {{current}} z {{total}}",
+  "navigation_app_error": "Nie można otworzyć aplikacji nawigacyjnej."
 }
