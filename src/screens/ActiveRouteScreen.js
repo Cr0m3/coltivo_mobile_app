@@ -17,7 +17,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {getSecureItem} from '../services/secureStorage';
 import {
   Camera,
   useCameraDevice,
@@ -237,19 +236,15 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
     setSubmitting(true);
 
     const location = await getCurrentLocation();
-    const userRaw = await getSecureItem('auth_user');
-    let user = {};
-    if (userRaw) {
-      try { user = JSON.parse(userRaw); } catch { /* corrupted — send without driver id */ }
-    }
 
     const overfillNote = overfill ? `[Overfill >100%] ${overfillReason.trim()}` : '';
     const combinedNotes = [notes, overfillNote].filter(Boolean).join('\n');
 
+    // driver is intentionally omitted: the backend must derive identity from
+    // the JWT token in the x-auth-token header, not from a client-supplied field.
     const payload = {
       bin: currentBin.bin?._id ?? currentBin._id ?? currentBin.bin,
       route: route._id,
-      driver: user._id,
       fillPercentage: overfill ? overfillPercentage : fillPercentage,
       notes: combinedNotes,
       qrCodeScanned: qrScanned,

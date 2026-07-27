@@ -1,7 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from './api';
 import {getQueue, removeFromQueue} from './offline';
-import {getSecureItem} from './secureStorage';
+import {getSecureItem, setSecureItem} from './secureStorage';
 
 /**
  * Flush the offline queue to the server, then refresh route cache.
@@ -39,20 +38,10 @@ export async function syncOfflineQueue() {
 
 async function refreshRouteCache() {
   try {
-    const userRaw = await getSecureItem('auth_user');
-    if (!userRaw) {
-      return;
-    }
-    let user;
-    try {
-      user = JSON.parse(userRaw);
-    } catch {
-      return;
-    }
     const response = await api.get('/routes', {
-      params: {driver: user._id, status: 'planned'},
+      params: {status: 'planned'},
     });
-    await AsyncStorage.setItem('cached_routes', JSON.stringify(response.data));
+    await setSecureItem('cached_routes', JSON.stringify(response.data));
   } catch {
     // Cache refresh is best-effort; don't throw
   }

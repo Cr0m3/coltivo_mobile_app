@@ -143,6 +143,11 @@ export default function LoginScreen({navigation}) {
       return;
     }
 
+    if (password.length < 8) {
+      Alert.alert(t('error'), t('password_too_short') || 'Password must be at least 8 characters');
+      return;
+    }
+
     if (username.trim().length > 100 || password.length > 500 || companyName.trim().length > 100) {
       Alert.alert(t('error'), t('fields_required'));
       return;
