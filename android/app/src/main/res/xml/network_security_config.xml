@@ -6,11 +6,13 @@
             <certificates src="system"/>
         </trust-anchors>
     </base-config>
-    <!-- Debug-only: allow cleartext to the Android emulator host and localhost -->
+    <!-- Debug-only: allow cleartext to the Android emulator host and localhost.
+         User-installed CAs are intentionally NOT trusted even in debug builds;
+         use a system-trusted proxy CA or Android Studio's network inspector
+         for traffic inspection instead. -->
     <debug-overrides>
         <trust-anchors>
             <certificates src="system"/>
-            <certificates src="user"/>
         </trust-anchors>
         <domain-config cleartextTrafficPermitted="true">
             <domain includeSubdomains="false">localhost</domain>
