@@ -3,6 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
 
+// Defense-in-depth: re-apply the same allowlist used at QR-scan time so a
+// tampered AsyncStorage value on a rooted device cannot redirect requests.
+function isAllowedServerHostname(hostname) {
+  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
+}
+
 const api = axios.create({
   timeout: 15000,
 });
@@ -11,10 +17,12 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (
+        parsed.protocol === 'https:' &&
+        isAllowedServerHostname(parsed.hostname)
+      ) {
         config.baseURL = serverUrl;
       }
     } catch {

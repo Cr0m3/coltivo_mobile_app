@@ -91,6 +91,9 @@ function buildLeafletHTML(markers, primaryColor) {
   const polylinePoints = safe.map(m => `[${Number(m.lat)}, ${Number(m.lng)}]`).join(',');
   const markerRefs = safe.map((_, i) => `marker${i}`).join(',');
 
+  // TODO(security): bundle leaflet.css + leaflet.js as local assets to remove
+  // this CDN dependency. Until then, add integrity="sha256-..." crossorigin="anonymous"
+  // to both tags once the correct SRI hashes for 1.9.4 have been verified.
   return `<!DOCTYPE html>
 <html>
 <head>
