@@ -6,7 +6,7 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import i18next from './src/i18n';
-import {getSecureItem} from './src/services/secureStorage';
+import {getSecureItem, setSecureItem} from './src/services/secureStorage';
 import {notify} from './src/services/notify';
 import {useTheme} from './src/theme';
 
@@ -35,15 +35,24 @@ export default function App() {
 
   // Restore stored language and determine initial screen before first render
   useEffect(() => {
-    Promise.all([
-      getSecureItem('auth_token'),
-      AsyncStorage.getItem('app_language'),
-    ]).then(([token, lang]) => {
+    async function bootstrap() {
+      // One-time migration: move server_url from AsyncStorage to EncryptedStorage
+      const legacyServerUrl = await AsyncStorage.getItem('server_url');
+      if (legacyServerUrl) {
+        await setSecureItem('server_url', legacyServerUrl);
+        await AsyncStorage.removeItem('server_url');
+      }
+
+      const [token, lang] = await Promise.all([
+        getSecureItem('auth_token'),
+        AsyncStorage.getItem('app_language'),
+      ]);
       if (lang) {
         i18next.changeLanguage(lang);
       }
       setInitialRoute(token ? 'RouteList' : 'Login');
-    });
+    }
+    bootstrap();
   }, []);
 
   // Navigate to Login when session expires (401)

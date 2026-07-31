@@ -184,7 +184,8 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          await AsyncStorage.multiRemove(['cached_routes', 'saved_company_name']);
+          await removeSecureItem('server_url');
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
           navigation.replace('Login');
