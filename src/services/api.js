@@ -3,6 +3,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
 
+function isAllowedServerUrl(url) {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname;
+    return (
+      parsed.protocol === 'https:' &&
+      (host === 'app.coltivo.de' || host.endsWith('.coltivo.de'))
+    );
+  } catch {
+    return false;
+  }
+}
+
 const api = axios.create({
   timeout: 15000,
 });
@@ -10,16 +23,8 @@ const api = axios.create({
 // Inject baseURL and auth token on every request
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
-  if (serverUrl) {
-    // Only allow HTTPS URLs as the base
-    try {
-      const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
-        config.baseURL = serverUrl;
-      }
-    } catch {
-      // Invalid URL stored — skip setting baseURL
-    }
+  if (serverUrl && isAllowedServerUrl(serverUrl)) {
+    config.baseURL = serverUrl;
   }
 
   const token = await getSecureItem('auth_token');
