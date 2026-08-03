@@ -25,13 +25,8 @@ import api from '../services/api';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 import {setSecureItem, removeSecureItem} from '../services/secureStorage';
+import {isAllowedServerHostname} from '../services/serverUrl';
 import {useTheme, type, radii, touchTarget} from '../theme';
-
-// Allowed server hostnames for QR-based server configuration.
-// Accepts the primary app domain or any *.coltivo.de subdomain.
-function isAllowedServerHostname(hostname) {
-  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
-}
 
 function companyNameToSlug(name) {
   return name

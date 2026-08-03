@@ -2,6 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
+import {validateServerUrl} from './serverUrl';
 
 const api = axios.create({
   timeout: 15000,
@@ -10,16 +11,11 @@ const api = axios.create({
 // Inject baseURL and auth token on every request
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
-  if (serverUrl) {
-    // Only allow HTTPS URLs as the base
-    try {
-      const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
-        config.baseURL = serverUrl;
-      }
-    } catch {
-      // Invalid URL stored — skip setting baseURL
-    }
+  // Enforce HTTPS + *.coltivo.de allowlist on every request, not just at
+  // QR-scan time, so a tampered AsyncStorage value is rejected here too.
+  const safe = validateServerUrl(serverUrl);
+  if (safe) {
+    config.baseURL = safe;
   }
 
   const token = await getSecureItem('auth_token');
