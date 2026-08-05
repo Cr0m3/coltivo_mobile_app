@@ -3,17 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const QUEUE_KEY = 'offline_queue';
 
 // Monotonic counter guarantees uniqueness even for items enqueued within the
-// same millisecond. The _id is a local queue key only (used for dedup/removal),
-// not a security token, so a CSPRNG is unnecessary — and Hermes exposes no
-// global `crypto`, so Web Crypto (crypto.getRandomValues) must not be used here.
+// same millisecond. The _id is a local queue key only (used for dedup/removal).
 let idCounter = 0;
 
 function generateQueueId() {
-  return (
-    Date.now().toString(36) +
-    (idCounter++ % 1296).toString(36).padStart(2, '0') +
-    Math.random().toString(36).slice(2, 10)
-  );
+  return Date.now().toString(36) + (idCounter++).toString(36).padStart(4, '0');
 }
 
 export async function getQueue() {

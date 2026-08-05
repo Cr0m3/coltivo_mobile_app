@@ -11,10 +11,13 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Only allow HTTPS URLs from a trusted Coltivo hostname
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (
+        parsed.protocol === 'https:' &&
+        (parsed.hostname === 'app.coltivo.de' || parsed.hostname.endsWith('.coltivo.de'))
+      ) {
         config.baseURL = serverUrl;
       }
     } catch {
