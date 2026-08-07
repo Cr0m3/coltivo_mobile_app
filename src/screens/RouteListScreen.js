@@ -19,6 +19,7 @@ import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
 import {getSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
+import {LEAFLET_CSS, LEAFLET_JS} from '../assets/leaflet-bundle';
 
 function isValidCoord(lat, lng) {
   return (
@@ -59,11 +60,11 @@ function buildMiniMapHTML(markers, primaryColor) {
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>${LEAFLET_CSS}</style>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
 </head><body>
   <div id="map"></div>
+  <script>${LEAFLET_JS}</script>
   <script>
     var map=L.map('map',{zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
@@ -220,8 +221,8 @@ export default function RouteListScreen({navigation}) {
           <View style={styles.miniMapContainer}>
             <WebView
               style={styles.miniMap}
-              source={{html: miniMapHTML, baseUrl: 'https://unpkg.com'}}
-              originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+              source={{html: miniMapHTML}}
+              originWhitelist={['https://tile.openstreetmap.org']}
               scrollEnabled={false}
               javaScriptEnabled
               domStorageEnabled

@@ -6,6 +6,26 @@
             <certificates src="system"/>
         </trust-anchors>
     </base-config>
+
+    <!--
+      TODO: Enable certificate pinning for the production backend.
+      Obtain the SHA-256 SPKI fingerprint with:
+        openssl s_client -connect app.coltivo.de:443 | \
+          openssl x509 -noout -pubkey | \
+          openssl pkey -pubin -outform der | \
+          openssl dgst -sha256 -binary | base64
+      Then uncomment and fill in the pin below. Always include a backup pin
+      from your CA's intermediate certificate so you can rotate without downtime.
+
+    <domain-config>
+        <domain includeSubdomains="true">coltivo.de</domain>
+        <pin-set expiration="2027-01-01">
+            <pin digest="SHA-256">REPLACE_WITH_SPKI_HASH_OF_LEAF_CERT=</pin>
+            <pin digest="SHA-256">REPLACE_WITH_SPKI_HASH_OF_BACKUP_CERT=</pin>
+        </pin-set>
+    </domain-config>
+    -->
+
     <!-- Debug-only: allow cleartext to the Android emulator host and localhost -->
     <debug-overrides>
         <trust-anchors>

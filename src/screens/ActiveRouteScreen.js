@@ -142,7 +142,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
         } else {
           Alert.alert(
             t('wrong_qr'),
-            t('wrong_qr_msg', {scanned: code, expected}),
+            t('wrong_qr_msg', {scanned: code}),
           );
         }
       },
@@ -279,7 +279,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
   }
 
   function handleManualSubmit() {
-    const expected = binData?.qrCode ?? '—';
+    const expected = binData?.qrCode ?? null;
     if (!manualCode.trim()) {
       Alert.alert(t('required'), t('enter_bin_code'));
       return;
@@ -288,8 +288,8 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
       Alert.alert(t('required'), t('enter_reason'));
       return;
     }
-    if (manualCode.trim() !== expected) {
-      Alert.alert(t('wrong_code'), t('wrong_code_msg', {expected}));
+    if (expected !== null && manualCode.trim() !== expected) {
+      Alert.alert(t('wrong_code'), t('wrong_code_msg'));
       return;
     }
     setQrScanned(true);
