@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {WebView} from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import EncryptedStorage from 'react-native-encrypted-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -59,8 +60,8 @@ function buildMiniMapHTML(markers, primaryColor) {
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="leaflet.min.css"/>
+  <script src="leaflet.min.js"></script>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
 </head><body>
   <div id="map"></div>
@@ -144,14 +145,14 @@ export default function RouteListScreen({navigation}) {
         const response = await api.get('/routes', {params});
         const data = response.data;
         setRoutes(data);
-        await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
+        await EncryptedStorage.setItem('cached_routes', JSON.stringify(data));
       } else {
-        const cached = await AsyncStorage.getItem('cached_routes');
+        const cached = await EncryptedStorage.getItem('cached_routes');
         try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
       }
     } catch (err) {
       // Fall back to cache on error
-      const cached = await AsyncStorage.getItem('cached_routes');
+      const cached = await EncryptedStorage.getItem('cached_routes');
       try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
     }
 
@@ -184,9 +185,10 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          await AsyncStorage.multiRemove(['server_url', 'saved_company_name']);
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
+          await removeSecureItem('cached_routes');
           navigation.replace('Login');
         },
       },
@@ -220,8 +222,9 @@ export default function RouteListScreen({navigation}) {
           <View style={styles.miniMapContainer}>
             <WebView
               style={styles.miniMap}
-              source={{html: miniMapHTML, baseUrl: 'https://unpkg.com'}}
-              originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+              source={{html: miniMapHTML, baseUrl: 'file:///android_asset/leaflet/'}}
+              originWhitelist={['file://*', 'https://*']}
+              allowFileAccess
               scrollEnabled={false}
               javaScriptEnabled
               domStorageEnabled

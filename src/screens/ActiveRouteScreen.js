@@ -34,7 +34,8 @@ import {useTheme, type, radii, touchTarget} from '../theme';
 const FILL_STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const OVERFILL_STEPS = [110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250];
 
-const progressKey = routeId => `route_progress_${routeId}`;
+const progressKey = routeId =>
+  `progress:route:${String(routeId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 
 export default function ActiveRouteScreen({route: navRoute, navigation}) {
   const {t} = useTranslation();
