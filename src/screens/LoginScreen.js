@@ -24,7 +24,7 @@ import {useBarcodeScanner} from '@mgcrea/vision-camera-barcode-scanner';
 import api from '../services/api';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
-import {setSecureItem, removeSecureItem} from '../services/secureStorage';
+import {getSecureItem, setSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
 // Allowed server hostnames for QR-based server configuration.
@@ -92,7 +92,7 @@ export default function LoginScreen({navigation}) {
 
           setConfigScanned(true);
           await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
-          await AsyncStorage.setItem('server_url', trimmedUrl);
+          await setSecureItem('server_url', trimmedUrl);
           setCompanyName(cfg.companyName.trim());
           setCompanyLocked(true);
           setConfigScanVisible(false);
@@ -153,9 +153,9 @@ export default function LoginScreen({navigation}) {
     setLoading(true);
     try {
       // Use server URL from QR config if available, otherwise fall back to build-time default
-      const storedUrl = await AsyncStorage.getItem('server_url');
+      const storedUrl = await getSecureItem('server_url');
       if (!storedUrl) {
-        await AsyncStorage.setItem('server_url', appConfig.SERVER_URL);
+        await setSecureItem('server_url', appConfig.SERVER_URL);
       }
 
       const response = await api.post('/users/login', {
@@ -168,7 +168,7 @@ export default function LoginScreen({navigation}) {
 
       if (user.role !== 'driver' && user.role !== 'admin' && user.role !== 'manager') {
         Alert.alert(t('access_denied'), t('drivers_only'));
-        if (!companyLocked) await AsyncStorage.removeItem('server_url');
+        if (!companyLocked) await removeSecureItem('server_url');
         return;
       }
 

@@ -1,5 +1,4 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
 
@@ -9,7 +8,7 @@ const api = axios.create({
 
 // Inject baseURL and auth token on every request
 api.interceptors.request.use(async config => {
-  const serverUrl = await AsyncStorage.getItem('server_url');
+  const serverUrl = await getSecureItem('server_url');
   if (serverUrl) {
     // Only allow HTTPS URLs as the base
     try {

@@ -289,7 +289,7 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
       return;
     }
     if (manualCode.trim() !== expected) {
-      Alert.alert(t('wrong_code'), t('wrong_code_msg', {expected}));
+      Alert.alert(t('wrong_code'), t('wrong_code_msg'));
       return;
     }
     setQrScanned(true);
