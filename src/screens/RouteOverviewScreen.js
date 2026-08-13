@@ -23,6 +23,14 @@ function escapeHTML(str) {
     .replace(/'/g, '&#39;');
 }
 
+// Guard against CSS/JS injection if the color source ever changes.
+// Accepts #RGB, #RRGGBB, and #RRGGBBAA hex notation only.
+function safeCSSColor(color, fallback = '#000000') {
+  return typeof color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(color)
+    ? color
+    : fallback;
+}
+
 function formatAddress(raw, unknownFallback) {
   if (!raw) {
     return unknownFallback;
@@ -72,12 +80,13 @@ function buildLeafletHTML(markers, primaryColor) {
     return '';
   }
 
+  const safeColor = safeCSSColor(primaryColor);
   const markersJS = safe
     .map(
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? safeColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -112,7 +121,7 @@ function buildLeafletHTML(markers, primaryColor) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${safeColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));

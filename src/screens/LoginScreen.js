@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback, useMemo} from 'react';
+import React, {useState, useEffect, useCallback, useMemo, useRef} from 'react';
 import {
   View,
   Text,
@@ -53,6 +53,9 @@ export default function LoginScreen({navigation}) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [companyLocked, setCompanyLocked] = useState(false);
+  const [loginCooldown, setLoginCooldown] = useState(0);
+  const failedAttemptsRef = useRef(0);
+  const cooldownTimerRef = useRef(null);
   const [langModalVisible, setLangModalVisible] = useState(false);
   const [configScanVisible, setConfigScanVisible] = useState(false);
   const [configScanned, setConfigScanned] = useState(false);
@@ -118,6 +121,15 @@ export default function LoginScreen({navigation}) {
     setConfigScanVisible(true);
   }
 
+  // Clean up cooldown timer on unmount
+  useEffect(() => {
+    return () => {
+      if (cooldownTimerRef.current) {
+        clearInterval(cooldownTimerRef.current);
+      }
+    };
+  }, []);
+
   // On mount: restore saved company name, falling back to the build-time default
   useEffect(() => {
     AsyncStorage.getItem('saved_company_name').then(saved => {
@@ -137,7 +149,25 @@ export default function LoginScreen({navigation}) {
     setLangModalVisible(false);
   }
 
+  function startCooldown(seconds) {
+    setLoginCooldown(seconds);
+    cooldownTimerRef.current = setInterval(() => {
+      setLoginCooldown(prev => {
+        if (prev <= 1) {
+          clearInterval(cooldownTimerRef.current);
+          cooldownTimerRef.current = null;
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }
+
   async function handleLogin() {
+    if (loginCooldown > 0) {
+      return;
+    }
+
     if (!companyName.trim() || !username.trim() || !password) {
       Alert.alert(t('error'), t('fields_required'));
       return;
@@ -176,6 +206,7 @@ export default function LoginScreen({navigation}) {
       await setSecureItem('auth_user', JSON.stringify(user));
       await AsyncStorage.setItem('saved_company_name', companyName.trim());
 
+      failedAttemptsRef.current = 0;
       navigation.replace('RouteList');
     } catch (err) {
       const status = err?.response?.status;
@@ -189,6 +220,11 @@ export default function LoginScreen({navigation}) {
       }
       Alert.alert(t('login_failed'), message);
       if (!companyLocked) await AsyncStorage.removeItem('server_url');
+
+      // Exponential backoff: 2^attempts seconds, capped at 32s (5 failures max)
+      failedAttemptsRef.current += 1;
+      const delay = Math.min(Math.pow(2, failedAttemptsRef.current), 32);
+      startCooldown(delay);
     } finally {
       setLoading(false);
     }
@@ -298,11 +334,13 @@ export default function LoginScreen({navigation}) {
 
           <TouchableOpacity
             testID="login-submit"
-            style={[styles.button, loading && styles.buttonDisabled]}
+            style={[styles.button, (loading || loginCooldown > 0) && styles.buttonDisabled]}
             onPress={handleLogin}
-            disabled={loading}>
+            disabled={loading || loginCooldown > 0}>
             {loading ? (
               <ActivityIndicator color={colors.onPrimary} />
+            ) : loginCooldown > 0 ? (
+              <Text style={styles.buttonText}>{t('login')} ({loginCooldown}s)</Text>
             ) : (
               <Text style={styles.buttonText}>{t('login')}</Text>
             )}

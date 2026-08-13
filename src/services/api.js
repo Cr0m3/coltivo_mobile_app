@@ -7,14 +7,20 @@ const api = axios.create({
   timeout: 15000,
 });
 
+function isAllowedHost(hostname) {
+  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
+}
+
 // Inject baseURL and auth token on every request
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Require HTTPS and a trusted Coltivo hostname on every read, not only at write time.
+    // This prevents an attacker who directly writes to AsyncStorage from redirecting
+    // API traffic to an arbitrary server.
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && isAllowedHost(parsed.hostname)) {
         config.baseURL = serverUrl;
       }
     } catch {
