@@ -257,6 +257,7 @@ export default function LoginScreen({navigation}) {
             autoCapitalize="words"
             autoCorrect={false}
             editable={!companyLocked}
+            maxLength={100}
           />
 
           <Text style={styles.label}>{t('username')}</Text>
@@ -271,6 +272,7 @@ export default function LoginScreen({navigation}) {
             autoCorrect={false}
             autoComplete="username"
             textContentType="username"
+            maxLength={100}
           />
 
           <View style={styles.labelRow}>
@@ -294,6 +296,7 @@ export default function LoginScreen({navigation}) {
             secureTextEntry={!showPassword}
             autoComplete="password"
             textContentType="password"
+            maxLength={500}
           />
 
           <TouchableOpacity
