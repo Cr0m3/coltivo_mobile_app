@@ -3,6 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
 
+// Mirror the allowlist enforced at QR-scan time so that a tampered AsyncStorage
+// value cannot redirect API calls (including the login POST) to an arbitrary host.
+function isAllowedServerHostname(hostname) {
+  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
+}
+
 const api = axios.create({
   timeout: 15000,
 });
@@ -11,10 +17,11 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Require HTTPS and an approved coltivo.de hostname on every read, not
+    // only at write time, so a tampered storage value is always rejected.
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && isAllowedServerHostname(parsed.hostname)) {
         config.baseURL = serverUrl;
       }
     } catch {

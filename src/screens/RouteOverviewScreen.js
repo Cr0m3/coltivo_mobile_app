@@ -62,10 +62,16 @@ function isValidCoord(lat, lng) {
   );
 }
 
+// Reject any non-hex color before it reaches a WebView JS/CSS string.
+function safeCssColor(color, fallback = '#1e7e34') {
+  return /^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(String(color)) ? color : fallback;
+}
+
 function buildLeafletHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
   }
+  const safeColor = safeCssColor(primaryColor);
 
   const safe = markers.filter(m => isValidCoord(m.lat, m.lng));
   if (safe.length === 0) {
@@ -77,7 +83,7 @@ function buildLeafletHTML(markers, primaryColor) {
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? safeColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -112,7 +118,7 @@ function buildLeafletHTML(markers, primaryColor) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${safeColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));
