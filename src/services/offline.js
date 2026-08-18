@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 const QUEUE_KEY = 'offline_queue';
 
@@ -16,9 +17,24 @@ function generateQueueId() {
   );
 }
 
+// Migrate any existing queue from unencrypted AsyncStorage to EncryptedStorage.
+// Runs once per install upgrade; subsequent calls are no-ops.
+async function migrateQueueIfNeeded() {
+  try {
+    const legacy = await AsyncStorage.getItem(QUEUE_KEY);
+    if (legacy) {
+      await EncryptedStorage.setItem(QUEUE_KEY, legacy);
+      await AsyncStorage.removeItem(QUEUE_KEY);
+    }
+  } catch {
+    // Migration best-effort; existing encrypted storage value takes precedence
+  }
+}
+
 export async function getQueue() {
   try {
-    const raw = await AsyncStorage.getItem(QUEUE_KEY);
+    await migrateQueueIfNeeded();
+    const raw = await EncryptedStorage.getItem(QUEUE_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -29,7 +45,7 @@ export async function addToQueue(collection) {
   const queue = await getQueue();
   const _id = generateQueueId();
   queue.push({...collection, _id, _timestamp: Date.now()});
-  await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+  await EncryptedStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
   return queue.length;
 }
 
@@ -37,10 +53,10 @@ export async function removeFromQueue(id) {
   const queue = await getQueue();
   // Support both new _id field and legacy _timestamp-based items
   const updated = queue.filter(item => (item._id ?? item._timestamp) !== id);
-  await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(updated));
+  await EncryptedStorage.setItem(QUEUE_KEY, JSON.stringify(updated));
   return updated;
 }
 
 export async function clearQueue() {
-  await AsyncStorage.removeItem(QUEUE_KEY);
+  await EncryptedStorage.removeItem(QUEUE_KEY);
 }
