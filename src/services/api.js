@@ -7,14 +7,23 @@ const api = axios.create({
   timeout: 15000,
 });
 
+// Mirrors the allowlist in LoginScreen.js — one-level *.coltivo.de subdomains only.
+function isAllowedApiHostname(hostname) {
+  if (hostname === 'app.coltivo.de') {
+    return true;
+  }
+  const parts = hostname.split('.');
+  return parts.length === 3 && parts[1] === 'coltivo' && parts[2] === 'de';
+}
+
 // Inject baseURL and auth token on every request
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Require HTTPS and a trusted Coltivo hostname; rejects tampered AsyncStorage values.
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && isAllowedApiHostname(parsed.hostname)) {
         config.baseURL = serverUrl;
       }
     } catch {

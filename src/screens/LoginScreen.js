@@ -28,9 +28,14 @@ import {setSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
 // Allowed server hostnames for QR-based server configuration.
-// Accepts the primary app domain or any *.coltivo.de subdomain.
+// Permits app.coltivo.de exactly, or a single-level subdomain (e.g. staging.coltivo.de).
+// Deep subdomains (e.g. evil.old.coltivo.de) are rejected to limit subdomain-takeover risk.
 function isAllowedServerHostname(hostname) {
-  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
+  if (hostname === 'app.coltivo.de') {
+    return true;
+  }
+  const parts = hostname.split('.');
+  return parts.length === 3 && parts[1] === 'coltivo' && parts[2] === 'de';
 }
 
 function companyNameToSlug(name) {
