@@ -3,11 +3,27 @@ import api from './api';
 import {getQueue, removeFromQueue} from './offline';
 import {getSecureItem} from './secureStorage';
 
+// Prevents concurrent syncs (e.g. rapid offline→online NetInfo events) from
+// reading the same queue snapshot and submitting duplicate collection records.
+let isSyncing = false;
+
 /**
  * Flush the offline queue to the server, then refresh route cache.
  * Returns { synced, failed, errors }
  */
 export async function syncOfflineQueue() {
+  if (isSyncing) {
+    return {synced: 0, failed: 0, errors: []};
+  }
+  isSyncing = true;
+  try {
+    return await _doSync();
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function _doSync() {
   const queue = await getQueue();
   if (queue.length === 0) {
     return {synced: 0, failed: 0, errors: []};

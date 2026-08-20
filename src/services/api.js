@@ -3,6 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
 
+// Must match the allowlist in LoginScreen — keeps a compromised AsyncStorage
+// entry from redirecting auth tokens to an arbitrary HTTPS server.
+function isAllowedServerHostname(hostname) {
+  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
+}
+
 const api = axios.create({
   timeout: 15000,
 });
@@ -11,10 +17,10 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Only allow HTTPS URLs pointing to a trusted coltivo.de hostname.
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && isAllowedServerHostname(parsed.hostname)) {
         config.baseURL = serverUrl;
       }
     } catch {
