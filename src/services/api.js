@@ -3,6 +3,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DeviceEventEmitter} from 'react-native';
 import {getSecureItem, removeSecureItem} from './secureStorage';
 
+function isTrustedColtivoHost(hostname) {
+  if (hostname === 'app.coltivo.de') {
+    return true;
+  }
+  return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.coltivo\.de$/.test(hostname);
+}
+
 const api = axios.create({
   timeout: 15000,
 });
@@ -11,10 +18,11 @@ const api = axios.create({
 api.interceptors.request.use(async config => {
   const serverUrl = await AsyncStorage.getItem('server_url');
   if (serverUrl) {
-    // Only allow HTTPS URLs as the base
+    // Require HTTPS and a trusted coltivo.de hostname — re-validates every request
+    // to prevent a tampered AsyncStorage value from routing the auth token elsewhere.
     try {
       const parsed = new URL(serverUrl);
-      if (parsed.protocol === 'https:') {
+      if (parsed.protocol === 'https:' && isTrustedColtivoHost(parsed.hostname)) {
         config.baseURL = serverUrl;
       }
     } catch {
@@ -22,8 +30,9 @@ api.interceptors.request.use(async config => {
     }
   }
 
+  // Only attach the auth token when we have confirmed a trusted destination.
   const token = await getSecureItem('auth_token');
-  if (token) {
+  if (token && config.baseURL) {
     config.headers['x-auth-token'] = token;
   }
 
