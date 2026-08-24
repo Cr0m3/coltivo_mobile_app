@@ -16,7 +16,7 @@ import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
-import {getQueue} from '../services/offline';
+import {getQueue, clearQueue} from '../services/offline';
 import {getSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
@@ -184,7 +184,20 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          // Drop per-user local state before removing credentials so a
+          // subsequent driver on the same device cannot flush the previous
+          // driver's queued collections (with the old driver_id / GPS /
+          // notes) against their own auth token, and cannot resume mid-route
+          // progress captured under someone else's session.
+          await clearQueue();
+          const allKeys = await AsyncStorage.getAllKeys();
+          const progressKeys = allKeys.filter(k => k.startsWith('route_progress_'));
+          await AsyncStorage.multiRemove([
+            'server_url',
+            'cached_routes',
+            'saved_company_name',
+            ...progressKeys,
+          ]);
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
           navigation.replace('Login');
