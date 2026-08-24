@@ -25,12 +25,18 @@ import api from '../services/api';
 import appConfig from '../config/appConfig';
 import i18next, {SUPPORTED_LANGUAGES} from '../i18n';
 import {setSecureItem, removeSecureItem} from '../services/secureStorage';
+import {clearQueue} from '../services/offline';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
 // Allowed server hostnames for QR-based server configuration.
-// Accepts the primary app domain or any *.coltivo.de subdomain.
+// Restricted to the production host and regional/tenant deploys that
+// follow the `app-<slug>.coltivo.de` naming convention. A blanket
+// `*.coltivo.de` allowlist would trust marketing / docs / support / staging
+// subdomains — any of which, if compromised or misregistered, could receive
+// a login POST (username + password) via a malicious setup QR.
+const APP_SUBDOMAIN_PATTERN = /^app-[a-z0-9-]+\.coltivo\.de$/;
 function isAllowedServerHostname(hostname) {
-  return hostname === 'app.coltivo.de' || hostname.endsWith('.coltivo.de');
+  return hostname === 'app.coltivo.de' || APP_SUBDOMAIN_PATTERN.test(hostname);
 }
 
 function companyNameToSlug(name) {
@@ -91,6 +97,16 @@ export default function LoginScreen({navigation}) {
           }
 
           setConfigScanned(true);
+          // Purge state tied to the previous tenant before pointing the
+          // app at a new server: queued collections carry the old server's
+          // driver_id / route_id and would otherwise flush to the new
+          // server on next sync; cached_routes and route_progress_* would
+          // silently render / resume the old tenant's data under the new
+          // config.
+          await clearQueue();
+          const priorKeys = await AsyncStorage.getAllKeys();
+          const priorProgress = priorKeys.filter(k => k.startsWith('route_progress_'));
+          await AsyncStorage.multiRemove(['cached_routes', ...priorProgress]);
           await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
           await AsyncStorage.setItem('server_url', trimmedUrl);
           setCompanyName(cfg.companyName.trim());
