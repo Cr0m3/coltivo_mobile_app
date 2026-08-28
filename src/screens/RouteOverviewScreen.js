@@ -23,6 +23,12 @@ function escapeHTML(str) {
     .replace(/'/g, '&#39;');
 }
 
+// Only allow CSS hex colors to prevent injection into WebView HTML/JS strings.
+const SAFE_CSS_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+function sanitizeCssColor(color, fallback) {
+  return SAFE_CSS_COLOR_RE.test(color) ? color : fallback;
+}
+
 function formatAddress(raw, unknownFallback) {
   if (!raw) {
     return unknownFallback;
@@ -72,12 +78,14 @@ function buildLeafletHTML(markers, primaryColor) {
     return '';
   }
 
+  const safeColor = sanitizeCssColor(primaryColor, '#2563eb');
+
   const markersJS = safe
     .map(
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? safeColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -95,8 +103,12 @@ function buildLeafletHTML(markers, primaryColor) {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="anonymous"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2Ta90oVu0I8h8yyzT77Jpo="
+    crossorigin="anonymous"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body, #map { width: 100%; height: 100%; }
@@ -112,7 +124,7 @@ function buildLeafletHTML(markers, primaryColor) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${safeColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));
