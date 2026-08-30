@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {WebView} from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {LEAFLET_CSS, LEAFLET_JS} from '../utils/leafletBundle';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -59,9 +60,9 @@ function buildMiniMapHTML(markers, primaryColor) {
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>${LEAFLET_CSS}</style>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
+  <script>${LEAFLET_JS}</script>
 </head><body>
   <div id="map"></div>
   <script>
@@ -220,11 +221,11 @@ export default function RouteListScreen({navigation}) {
           <View style={styles.miniMapContainer}>
             <WebView
               style={styles.miniMap}
-              source={{html: miniMapHTML, baseUrl: 'https://unpkg.com'}}
-              originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+              source={{html: miniMapHTML}}
+              originWhitelist={['about:*', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org']}
               scrollEnabled={false}
               javaScriptEnabled
-              domStorageEnabled
+              domStorageEnabled={false}
               mixedContentMode="never"
               onMessage={e => {
                 if (e.nativeEvent.data === 'dragStart') setScrollEnabled(false);
