@@ -17,7 +17,8 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
-import {getSecureItem, removeSecureItem} from '../services/secureStorage';
+import {getSecureItem, removeSecureItem, setSecureItem} from '../services/secureStorage';
+import {LEAFLET_CSS, LEAFLET_JS} from '../utils/leafletBundle';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
 function isValidCoord(lat, lng) {
@@ -59,8 +60,8 @@ function buildMiniMapHTML(markers, primaryColor) {
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>${LEAFLET_CSS}</style>
+  <script>${LEAFLET_JS}</script>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
 </head><body>
   <div id="map"></div>
@@ -144,14 +145,14 @@ export default function RouteListScreen({navigation}) {
         const response = await api.get('/routes', {params});
         const data = response.data;
         setRoutes(data);
-        await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
+        await setSecureItem('cached_routes', JSON.stringify(data));
       } else {
-        const cached = await AsyncStorage.getItem('cached_routes');
+        const cached = await getSecureItem('cached_routes');
         try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
       }
     } catch (err) {
       // Fall back to cache on error
-      const cached = await AsyncStorage.getItem('cached_routes');
+      const cached = await getSecureItem('cached_routes');
       try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
     }
 
@@ -184,9 +185,11 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          try { await api.post('/users/logout', {}); } catch { /* best-effort */ }
+          await AsyncStorage.multiRemove(['server_url', 'saved_company_name']);
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
+          await removeSecureItem('cached_routes');
           navigation.replace('Login');
         },
       },
