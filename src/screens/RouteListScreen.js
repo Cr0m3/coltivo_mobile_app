@@ -17,7 +17,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
-import {getSecureItem, removeSecureItem} from '../services/secureStorage';
+import {getSecureItem, setSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
 function isValidCoord(lat, lng) {
@@ -144,14 +144,14 @@ export default function RouteListScreen({navigation}) {
         const response = await api.get('/routes', {params});
         const data = response.data;
         setRoutes(data);
-        await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
+        await setSecureItem('cached_routes', JSON.stringify(data));
       } else {
-        const cached = await AsyncStorage.getItem('cached_routes');
+        const cached = await getSecureItem('cached_routes');
         try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
       }
     } catch (err) {
       // Fall back to cache on error
-      const cached = await AsyncStorage.getItem('cached_routes');
+      const cached = await getSecureItem('cached_routes');
       try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
     }
 
@@ -184,9 +184,10 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          await AsyncStorage.multiRemove(['server_url', 'saved_company_name']);
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
+          await removeSecureItem('cached_routes');
           navigation.replace('Login');
         },
       },
@@ -220,12 +221,13 @@ export default function RouteListScreen({navigation}) {
           <View style={styles.miniMapContainer}>
             <WebView
               style={styles.miniMap}
-              source={{html: miniMapHTML, baseUrl: 'https://unpkg.com'}}
-              originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+              source={{html: miniMapHTML}}
+              originWhitelist={['about:*']}
               scrollEnabled={false}
               javaScriptEnabled
-              domStorageEnabled
+              domStorageEnabled={false}
               mixedContentMode="never"
+              onShouldStartLoadWithRequest={() => false}
               onMessage={e => {
                 if (e.nativeEvent.data === 'dragStart') setScrollEnabled(false);
                 if (e.nativeEvent.data === 'dragEnd') setScrollEnabled(true);

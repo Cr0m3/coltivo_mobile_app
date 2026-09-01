@@ -192,12 +192,13 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
         isOnline ? (
           <WebView
             style={styles.map}
-            source={{html: leafletHTML, baseUrl: 'https://unpkg.com'}}
-            originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+            source={{html: leafletHTML}}
+            originWhitelist={['about:*']}
             scrollEnabled={false}
             javaScriptEnabled
-            domStorageEnabled
+            domStorageEnabled={false}
             mixedContentMode="never"
+            onShouldStartLoadWithRequest={() => false}
           />
         ) : (
           <View style={styles.mapOffline}>
