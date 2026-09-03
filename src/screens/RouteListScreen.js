@@ -16,7 +16,7 @@ import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
-import {getQueue} from '../services/offline';
+import {getQueue, clearQueue} from '../services/offline';
 import {getSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
@@ -187,6 +187,7 @@ export default function RouteListScreen({navigation}) {
           await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
+          await clearQueue();
           navigation.replace('Login');
         },
       },
