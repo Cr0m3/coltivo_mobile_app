@@ -60,7 +60,7 @@
   "qr_verified": "QR zweryfikowany",
   "bin_scanned_ok": "Pojemnik zeskanowany pomyślnie.",
   "wrong_qr": "Błędny kod QR",
-  "wrong_qr_msg": "Zeskanowano: {{scanned}}\nOczekiwano: {{expected}}\n\nProszę zeskanować właściwy pojemnik.",
+  "wrong_qr_msg": "Zeskanowano: {{scanned}}\n\nProszę zeskanować właściwy pojemnik.",
   "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",

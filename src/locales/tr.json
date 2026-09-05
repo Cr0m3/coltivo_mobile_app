@@ -58,7 +58,7 @@
   "qr_verified": "QR Doğrulandı",
   "bin_scanned_ok": "Konteyner başarıyla tarandı.",
   "wrong_qr": "Yanlış QR Kodu",
-  "wrong_qr_msg": "Taranan: {{scanned}}\nBeklenen: {{expected}}\n\nLütfen doğru konteyneri tarayın.",
+  "wrong_qr_msg": "Taranan: {{scanned}}\n\nLütfen doğru konteyneri tarayın.",
   "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",

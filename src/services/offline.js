@@ -16,6 +16,18 @@ function generateQueueId() {
   );
 }
 
+// Serialise all read-modify-write operations so concurrent calls from
+// ActiveRouteScreen (addToQueue) and syncOfflineQueue (removeFromQueue)
+// cannot overwrite each other's writes.
+let queueLock = Promise.resolve();
+
+function withQueueLock(fn) {
+  const next = queueLock.then(fn);
+  // Swallow rejections on the lock chain so one failure doesn't dead-lock it.
+  queueLock = next.catch(() => {});
+  return next;
+}
+
 export async function getQueue() {
   try {
     const raw = await AsyncStorage.getItem(QUEUE_KEY);
@@ -25,20 +37,24 @@ export async function getQueue() {
   }
 }
 
-export async function addToQueue(collection) {
-  const queue = await getQueue();
-  const _id = generateQueueId();
-  queue.push({...collection, _id, _timestamp: Date.now()});
-  await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-  return queue.length;
+export function addToQueue(collection) {
+  return withQueueLock(async () => {
+    const queue = await getQueue();
+    const _id = generateQueueId();
+    queue.push({...collection, _id, _timestamp: Date.now()});
+    await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+    return queue.length;
+  });
 }
 
-export async function removeFromQueue(id) {
-  const queue = await getQueue();
-  // Support both new _id field and legacy _timestamp-based items
-  const updated = queue.filter(item => (item._id ?? item._timestamp) !== id);
-  await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(updated));
-  return updated;
+export function removeFromQueue(id) {
+  return withQueueLock(async () => {
+    const queue = await getQueue();
+    // Support both new _id field and legacy _timestamp-based items
+    const updated = queue.filter(item => (item._id ?? item._timestamp) !== id);
+    await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(updated));
+    return updated;
+  });
 }
 
 export async function clearQueue() {
