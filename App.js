@@ -18,6 +18,27 @@ import {syncOfflineQueue} from './src/services/sync';
 
 const Stack = createNativeStackNavigator();
 
+// Returns false only when the token is a JWT with a confirmed past expiry.
+// Non-JWT tokens and parse failures are treated as valid to avoid locking
+// out users whose server issues opaque tokens — the server will 401 if needed.
+function isTokenLikelyValid(token) {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      return true;
+    }
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp !== 'number') {
+      return true;
+    }
+    return payload.exp * 1000 > Date.now();
+  } catch {
+    return true;
+  }
+}
+
 function Splash({colors}) {
   return (
     <View style={[styles.splash, {backgroundColor: colors.primary}]}>
@@ -42,7 +63,7 @@ export default function App() {
       if (lang) {
         i18next.changeLanguage(lang);
       }
-      setInitialRoute(token ? 'RouteList' : 'Login');
+      setInitialRoute(token && isTokenLikelyValid(token) ? 'RouteList' : 'Login');
     });
   }, []);
 

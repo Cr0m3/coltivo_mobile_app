@@ -279,7 +279,11 @@ export default function ActiveRouteScreen({route: navRoute, navigation}) {
   }
 
   function handleManualSubmit() {
-    const expected = binData?.qrCode ?? '—';
+    const expected = binData?.qrCode;
+    if (!expected) {
+      Alert.alert(t('error'), t('no_qr_on_file') || 'No QR code on file for this bin');
+      return;
+    }
     if (!manualCode.trim()) {
       Alert.alert(t('required'), t('enter_bin_code'));
       return;
