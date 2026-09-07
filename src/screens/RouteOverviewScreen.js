@@ -13,6 +13,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useTheme, type, radii, touchTarget} from '../theme';
+import {LEAFLET_JS, LEAFLET_CSS} from '../utils/leafletBundle';
 
 function escapeHTML(str) {
   return String(str)
@@ -95,8 +96,7 @@ function buildLeafletHTML(markers, primaryColor) {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>${LEAFLET_CSS}</style>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body, #map { width: 100%; height: 100%; }
@@ -104,6 +104,7 @@ function buildLeafletHTML(markers, primaryColor) {
 </head>
 <body>
   <div id="map"></div>
+  <script>${LEAFLET_JS}</script>
   <script>
     var map = L.map('map', { zoomControl: true, attributionControl: false });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

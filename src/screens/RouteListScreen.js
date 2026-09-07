@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {WebView} from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import EncryptedStorage from 'react-native-encrypted-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -19,6 +20,7 @@ import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
 import {getSecureItem, removeSecureItem} from '../services/secureStorage';
 import {useTheme, type, radii, touchTarget} from '../theme';
+import {LEAFLET_JS, LEAFLET_CSS} from '../utils/leafletBundle';
 
 function isValidCoord(lat, lng) {
   return (
@@ -59,11 +61,11 @@ function buildMiniMapHTML(markers, primaryColor) {
   return `<!DOCTYPE html>
 <html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>${LEAFLET_CSS}</style>
   <style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%}</style>
 </head><body>
   <div id="map"></div>
+  <script>${LEAFLET_JS}</script>
   <script>
     var map=L.map('map',{zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
@@ -144,14 +146,14 @@ export default function RouteListScreen({navigation}) {
         const response = await api.get('/routes', {params});
         const data = response.data;
         setRoutes(data);
-        await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
+        await EncryptedStorage.setItem('cached_routes', JSON.stringify(data));
       } else {
-        const cached = await AsyncStorage.getItem('cached_routes');
+        const cached = await EncryptedStorage.getItem('cached_routes');
         try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
       }
     } catch (err) {
       // Fall back to cache on error
-      const cached = await AsyncStorage.getItem('cached_routes');
+      const cached = await EncryptedStorage.getItem('cached_routes');
       try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
     }
 
@@ -184,7 +186,8 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          await AsyncStorage.multiRemove(['server_url', 'saved_company_name']);
+          await EncryptedStorage.removeItem('cached_routes');
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
           navigation.replace('Login');
