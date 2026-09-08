@@ -14,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import EncryptedStorage from 'react-native-encrypted-storage';
 import api from '../services/api';
 import OfflineBanner from '../components/OfflineBanner';
 import {getQueue} from '../services/offline';
@@ -33,6 +34,11 @@ function isValidCoord(lat, lng) {
   );
 }
 
+// Guard against CSS/JS injection if primaryColor is ever sourced externally.
+function safeCssColor(color) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : '#000000';
+}
+
 function buildMiniMapHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
@@ -42,12 +48,13 @@ function buildMiniMapHTML(markers, primaryColor) {
   if (safe.length === 0) {
     return '';
   }
+  const safeColor = safeCssColor(primaryColor);
   const markersJS = safe
     .map(
       (m, i) => `
       L.circleMarker([${Number(m.lat)}, ${Number(m.lng)}], {
         radius: ${i === 0 ? 7 : 5},
-        fillColor: '${i === 0 ? primaryColor : '#e74c3c'}',
+        fillColor: '${i === 0 ? safeColor : '#e74c3c'}',
         color: '#fff',
         weight: 2,
         fillOpacity: 1,
@@ -68,7 +75,7 @@ function buildMiniMapHTML(markers, primaryColor) {
     var map=L.map('map',{zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
     ${markersJS}
-    L.polyline([${polylinePoints}],{color:'${primaryColor}',weight:2,opacity:0.8}).addTo(map);
+    L.polyline([${polylinePoints}],{color:'${safeColor}',weight:2,opacity:0.8}).addTo(map);
     map.fitBounds([${boundsPoints}],{padding:[14,14]});
     map.on('dragstart',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragStart');});
     map.on('dragend',function(){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('dragEnd');});
@@ -144,14 +151,14 @@ export default function RouteListScreen({navigation}) {
         const response = await api.get('/routes', {params});
         const data = response.data;
         setRoutes(data);
-        await AsyncStorage.setItem('cached_routes', JSON.stringify(data));
+        await EncryptedStorage.setItem('cached_routes', JSON.stringify(data));
       } else {
-        const cached = await AsyncStorage.getItem('cached_routes');
+        const cached = await EncryptedStorage.getItem('cached_routes');
         try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
       }
     } catch (err) {
       // Fall back to cache on error
-      const cached = await AsyncStorage.getItem('cached_routes');
+      const cached = await EncryptedStorage.getItem('cached_routes');
       try { setRoutes(cached ? JSON.parse(cached) : []); } catch { setRoutes([]); }
     }
 
@@ -184,7 +191,8 @@ export default function RouteListScreen({navigation}) {
         text: t('logout'),
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['server_url', 'cached_routes', 'saved_company_name']);
+          await AsyncStorage.multiRemove(['server_url', 'saved_company_name']);
+          await EncryptedStorage.removeItem('cached_routes').catch(() => {});
           await removeSecureItem('auth_token');
           await removeSecureItem('auth_user');
           navigation.replace('Login');
