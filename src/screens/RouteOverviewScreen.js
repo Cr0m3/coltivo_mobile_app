@@ -62,6 +62,15 @@ function isValidCoord(lat, lng) {
   );
 }
 
+// Validates a CSS color value is safe to embed verbatim in a JS string
+// inside a <script> block. Allows hex, rgb/hsl functions, and named colors;
+// rejects anything containing quotes, angle brackets, or semicolons that
+// could break out of the string context.
+function safeCssColor(color) {
+  const s = String(color);
+  return /^[a-zA-Z0-9#(),. %+-]+$/.test(s) ? s : '#1e7e34';
+}
+
 function buildLeafletHTML(markers, primaryColor) {
   if (markers.length === 0) {
     return '';
@@ -72,12 +81,13 @@ function buildLeafletHTML(markers, primaryColor) {
     return '';
   }
 
+  const safeColor = safeCssColor(primaryColor);
   const markersJS = safe
     .map(
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? safeColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -95,6 +105,7 @@ function buildLeafletHTML(markers, primaryColor) {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com; style-src 'unsafe-inline' https://unpkg.com; img-src https://*.tile.openstreetmap.org data:; connect-src https://*.tile.openstreetmap.org;">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -112,7 +123,7 @@ function buildLeafletHTML(markers, primaryColor) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${safeColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));
