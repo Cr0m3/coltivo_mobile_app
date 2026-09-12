@@ -85,7 +85,7 @@
   "enter_bin_code": "Bitte Behälter-Codenummer eingeben.",
   "enter_reason": "Bitte Grund für manuelle Eingabe angeben.",
   "wrong_code": "Falscher Code",
-  "wrong_code_msg": "Der eingegebene Code stimmt nicht überein.\nErwartet: {{expected}}",
+  "wrong_code_msg": "Der eingegebene Code stimmt nicht überein.",
   "no_network": "Keine Netzwerkverbindung",
   "queued_count": "{{count}} in Warteschlange",
   "bin_progress": "Behälter {{current}} von {{total}}",

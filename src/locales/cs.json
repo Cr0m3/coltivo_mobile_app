@@ -85,7 +85,7 @@
   "enter_bin_code": "Zadejte prosím číslo kódu popelnice.",
   "enter_reason": "Uveďte prosím důvod pro ruční zadání.",
   "wrong_code": "Nesprávný kód",
-  "wrong_code_msg": "Zadaný kód neodpovídá očekávanému kódu popelnice.\nOčekáváno: {{expected}}",
+  "wrong_code_msg": "Zadaný kód neodpovídá očekávanému kódu popelnice.",
   "no_network": "Žádné síťové připojení",
   "queued_count": "{{count}} ve frontě",
   "bin_progress": "Popelnice {{current}} z {{total}}",

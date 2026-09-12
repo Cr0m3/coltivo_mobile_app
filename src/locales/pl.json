@@ -87,7 +87,7 @@
   "enter_bin_code": "Proszę wprowadzić numer kodu pojemnika.",
   "enter_reason": "Proszę podać powód ręcznego wprowadzenia.",
   "wrong_code": "Błędny kod",
-  "wrong_code_msg": "Wprowadzony kod nie pasuje do oczekiwanego.\nOczekiwano: {{expected}}",
+  "wrong_code_msg": "Wprowadzony kod nie pasuje do oczekiwanego.",
   "no_network": "Brak połączenia sieciowego",
   "queued_count": "{{count}} w kolejce",
   "bin_progress": "Pojemnik {{current}} z {{total}}",
