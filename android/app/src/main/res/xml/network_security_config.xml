@@ -6,6 +6,20 @@
             <certificates src="system"/>
         </trust-anchors>
     </base-config>
+    <!-- Pin the production API to its known certificate.
+         Replace REPLACE_WITH_ACTUAL_CERT_SHA256 with the real base64 SHA-256 fingerprint:
+           openssl s_client -connect app.coltivo.de:443 </dev/null 2>/dev/null \
+             | openssl x509 -pubkey -noout \
+             | openssl pkey -pubin -outform der \
+             | openssl dgst -sha256 -binary \
+             | openssl enc -base64
+    -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">app.coltivo.de</domain>
+        <pin-set expiration="2027-01-01">
+            <pin digest="SHA-256">REPLACE_WITH_ACTUAL_CERT_SHA256=</pin>
+        </pin-set>
+    </domain-config>
     <!-- Debug-only: allow cleartext to the Android emulator host and localhost -->
     <debug-overrides>
         <trust-anchors>

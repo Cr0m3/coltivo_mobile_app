@@ -72,12 +72,15 @@ function buildLeafletHTML(markers, primaryColor) {
     return '';
   }
 
+  // Validate color to prevent JS injection if value ever originates from server data
+  const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(primaryColor) ? primaryColor : '#3388ff';
+
   const markersJS = safe
     .map(
       (m, i) => `
         var icon${i} = L.divIcon({
           className: '',
-          html: '<div style="background:${i === 0 ? primaryColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
+          html: '<div style="background:${i === 0 ? safeColor : '#e74c3c'};color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)">${escapeHTML(i + 1)}</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -95,8 +98,8 @@ function buildLeafletHTML(markers, primaryColor) {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+1/jt4un6R1mFygI=" crossorigin="anonymous"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body, #map { width: 100%; height: 100%; }
@@ -112,7 +115,7 @@ function buildLeafletHTML(markers, primaryColor) {
 
     ${markersJS}
 
-    L.polyline([${polylinePoints}], {color: '${primaryColor}', weight: 3, opacity: 0.8}).addTo(map);
+    L.polyline([${polylinePoints}], {color: '${safeColor}', weight: 3, opacity: 0.8}).addTo(map);
 
     var group = L.featureGroup([${markerRefs}]);
     map.fitBounds(group.getBounds().pad(0.2));
@@ -192,8 +195,8 @@ export default function RouteOverviewScreen({route: navRoute, navigation}) {
         isOnline ? (
           <WebView
             style={styles.map}
-            source={{html: leafletHTML, baseUrl: 'https://unpkg.com'}}
-            originWhitelist={['https://unpkg.com', 'https://tile.openstreetmap.org']}
+            source={{html: leafletHTML, baseUrl: 'https://cdnjs.cloudflare.com'}}
+            originWhitelist={['https://cdnjs.cloudflare.com', 'https://tile.openstreetmap.org']}
             scrollEnabled={false}
             javaScriptEnabled
             domStorageEnabled

@@ -58,7 +58,7 @@
   "qr_verified": "QR verifiziert",
   "bin_scanned_ok": "Behälter erfolgreich gescannt.",
   "wrong_qr": "Falscher QR-Code",
-  "wrong_qr_msg": "Gescannt: {{scanned}}\nErwartet: {{expected}}\n\nBitte den richtigen Behälter scannen.",
+  "wrong_qr_msg": "Gescannt: {{scanned}}\n\nBitte den richtigen Behälter scannen.",
   "scan_setup_qr": "Einrichtungs-QR scannen",
   "scan_config_hint": "Kamera auf den QR-Code aus dem Adminbereich richten.",
   "config_applied": "Organisation konfiguriert",

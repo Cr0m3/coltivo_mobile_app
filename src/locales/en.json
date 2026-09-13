@@ -58,7 +58,7 @@
   "qr_verified": "QR Verified",
   "bin_scanned_ok": "Bin scanned successfully.",
   "wrong_qr": "Wrong QR Code",
-  "wrong_qr_msg": "Scanned: {{scanned}}\nExpected: {{expected}}\n\nPlease scan the correct bin.",
+  "wrong_qr_msg": "Scanned: {{scanned}}\n\nPlease scan the correct bin.",
   "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",

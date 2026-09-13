@@ -58,7 +58,7 @@
   "qr_verified": "QR verificat",
   "bin_scanned_ok": "Container scanat cu succes.",
   "wrong_qr": "Cod QR greșit",
-  "wrong_qr_msg": "Scanat: {{scanned}}\nAșteptat: {{expected}}\n\nVă rugăm să scanați containerul corect.",
+  "wrong_qr_msg": "Scanat: {{scanned}}\n\nVă rugăm să scanați containerul corect.",
   "scan_setup_qr": "Scan Setup QR",
   "scan_config_hint": "Point the camera at the QR code from the admin panel.",
   "config_applied": "Organization configured",
