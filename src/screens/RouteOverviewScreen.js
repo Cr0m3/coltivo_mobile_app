@@ -14,6 +14,10 @@ import {useTranslation} from 'react-i18next';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useTheme, type, radii, touchTarget} from '../theme';
 
+function safeCSSColor(color) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : '#1e7e34';
+}
+
 function escapeHTML(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -62,7 +66,8 @@ function isValidCoord(lat, lng) {
   );
 }
 
-function buildLeafletHTML(markers, primaryColor) {
+function buildLeafletHTML(markers, rawPrimaryColor) {
+  const primaryColor = safeCSSColor(rawPrimaryColor);
   if (markers.length === 0) {
     return '';
   }
