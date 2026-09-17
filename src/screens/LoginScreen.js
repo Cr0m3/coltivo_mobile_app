@@ -92,7 +92,8 @@ export default function LoginScreen({navigation}) {
 
           setConfigScanned(true);
           await AsyncStorage.setItem('saved_company_name', cfg.companyName.trim());
-          await AsyncStorage.setItem('server_url', trimmedUrl);
+          // Store only the origin (scheme + host + port) to prevent path injection.
+          await AsyncStorage.setItem('server_url', parsedUrl.origin);
           setCompanyName(cfg.companyName.trim());
           setCompanyLocked(true);
           setConfigScanVisible(false);
